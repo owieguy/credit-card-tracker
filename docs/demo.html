@@ -413,8 +413,9 @@ img.ccart.photo.closed{filter:grayscale(1) opacity(.5)}
   <section id="tab-data" hidden>
     <div class="card">
       <h2>Save, back up, share</h2>
-      <p class="sub">Your edits save automatically in this browser (local storage, on this computer only). Export a JSON backup now and then. You can import it on another computer, or give the other person their own copy.</p>
+      <p class="sub">Your edits save automatically in this browser (local storage, on this computer only), not in the file itself. <b>Save a copy with my edits</b> downloads a new tracker file with them built in. Use it as a backup, on another computer, or with the builder next time you load new reports, so nothing has to be typed again.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn primary" id="saveCopy">Save a copy with my edits</button>
         <button class="btn" id="exportJson">Export JSON backup</button>
         <button class="btn" id="importJsonBtn">Import JSON…</button>
         <input type="file" id="importJson" accept="application/json" hidden>
@@ -455,6 +456,8 @@ img.ccart.photo.closed{filter:grayscale(1) opacity(.5)}
 </dialog>
 
 <script>
+/* This page's own markup before any rendering, so "Save a copy with my edits" can write a new file. */
+const PAGE_SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
 /* People: filled by build_tracker.py from tracker/config.json (stand-ins below). */
 const PEOPLE = /*@@PEOPLE@@*/[{"key": "alex", "name": "Alex"}, {"key": "jordan", "name": "Jordan"}]/*@@/PEOPLE@@*/;
 const PKEYS = PEOPLE.map(p=>p.key), P1 = PKEYS[0], P2 = PKEYS[1] || PKEYS[0];
@@ -1114,9 +1117,15 @@ const SEED_PROFILES = /*@@SEED_PROFILES@@*/{
    ========================================================================= */
 const LS_KEY = /*@@LS_KEY@@*/'cc-tracker-demo'/*@@/LS_KEY@@*/;  // the demo uses its own storage so it never touches real saved data
 let state;
+/* Carried over from an earlier tracker by the builder: logged offers + point values. */
+const SEED_EXTRA = /*@@SEED_EXTRA@@*/{}/*@@/SEED_EXTRA@@*/;
+/* Edits saved into this file with "Save a copy with my edits" (see the Data tab). */
+function embeddedState(){ try{ const n = document.getElementById('cc-saved-state'); const s = n && JSON.parse(n.textContent); return s && s.cards ? s : null; }catch(e){ return null; } }
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(s && s.cards) { state = s; } }catch(e){}
-  if(!state) state = {cards: structuredClone(SEED_CARDS), profiles: structuredClone(SEED_PROFILES), cpp: {...DEFAULT_CPP}, buildId: BUILD_ID};
+  const emb = embeddedState();  // a copy saved with edits wins over older edits in this browser
+  if(emb && (!state || (emb.savedAt||'') > (state.savedAt||''))) { state = emb; save(); }
+  if(!state) state = {cards: structuredClone(SEED_CARDS), profiles: structuredClone(SEED_PROFILES), cpp: {...DEFAULT_CPP, ...(SEED_EXTRA.cpp||{})}, offerLog: structuredClone(SEED_EXTRA.offerLog||{}), buildId: BUILD_ID};
   state.cpp = Object.assign({...DEFAULT_CPP}, state.cpp||{});
   state.opts = Object.assign({dropAU:false}, state.opts||{});
   state.offerLog ||= {};
@@ -1144,9 +1153,10 @@ function migrate(){
     const have = new Set((a.inquiries||[]).map(q=>q.date+'|'+issuerKey(q.who)));
     a.inquiries = [...(a.inquiries||[]), ...sp.inquiries.filter(q=>!have.has(q.date+'|'+issuerKey(q.who)))];
   }
+  for(const [k, v] of Object.entries(SEED_EXTRA.offerLog||{})) if(!(k in state.offerLog)) state.offerLog[k] = structuredClone(v);
   state.buildId = BUILD_ID; save();
 }
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ state.savedAt = new Date().toISOString(); try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 let person = P1;
 try{ person = localStorage.getItem(LS_KEY+'-person') || P1; }catch(e){}
 if(person!=='both' && !PKEYS.includes(person)) person = P1;
@@ -2467,6 +2477,16 @@ document.getElementById('dlgDelete').addEventListener('click', ()=>{
    IMPORT / EXPORT
    ========================================================================= */
 function download(name, text, type){ const a = el('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name}); document.body.append(a); a.click(); a.remove(); }
+document.getElementById('saveCopy').onclick = ()=>{
+  save();
+  const blob = JSON.stringify(state).replace(/</g, '\\u003c');
+  const cut = PAGE_SRC.indexOf('</head>');  // the saved block lives in <head>; only ever touch that part
+  const head = PAGE_SRC.slice(0, cut).replace(/<script type="application\/json" id="cc-saved-state">[\s\S]*?<\/script>\n?/, '');
+  let src = head + `<script type="application/json" id="cc-saved-state">${blob}<\/script>\n` + PAGE_SRC.slice(cut);
+  const ans = document.getElementById('cc-builder-answers');  // keep the builder's answers block (it sits after this script)
+  if(ans && !src.includes('id="cc-builder-answers"')) src = src.replace(/<\/body>(?![\s\S]*<\/body>)/, ()=> ans.outerHTML + '\n<\/body>');
+  download(`card-tracker-${ymd(NOW)}.html`, src, 'text/html');
+};
 document.getElementById('exportJson').onclick = ()=> download(`card-tracker-${ymd(NOW)}.json`, JSON.stringify(state,null,2), 'application/json');
 document.getElementById('importJsonBtn').onclick = ()=> document.getElementById('importJson').click();
 document.getElementById('importJson').onchange = async ev => {

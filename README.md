@@ -13,6 +13,12 @@ There is no backend. `docs/` is a static site served by GitHub Pages.
 - No analytics, cookies or storage. The finished tracker is generated in memory and saved through a normal file download.
 - The downloaded tracker has its own strict CSP (no network at all) and stores your edits only in that browser's localStorage.
 
+## Reusing a past tracker
+
+The **Past HTML report** box reads a tracker made by this site or by `build_tracker.py`, or its JSON backup. It only parses the file's text (embedded JSON and the `SEED_*` data); none of the file's code runs. Past cards are matched to the new reports by person, issuer and open date. Card details, notes, points, scores, logged offers and hand-added cards carry over.
+
+Edits made inside a tracker live in that browser's localStorage. **Save a copy with my edits** (Data & profiles tab) writes them into a new copy of the file, in a `<script type="application/json" id="cc-saved-state">` block in `<head>`. On open, that block wins over older browser data.
+
 ## Layout
 
 | Path | What |

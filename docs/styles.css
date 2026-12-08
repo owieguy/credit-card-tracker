@@ -149,6 +149,9 @@ input[type=text], input[type=number], input[type=month], select {
 .drop strong { display: block; font-size: 1rem; }
 .drop span { font-size: 0.88rem; color: var(--text-muted); }
 .drop input { display: none; }
+.drop.past { margin: 0 0 12px; border-style: dashed; background: var(--surface); }
+.drop.past strong::before { content: "↺ "; color: var(--accent); }
+.tag.prev { background: var(--accent-soft); color: var(--accent); }
 .files { list-style: none; margin: 12px 0 0; padding: 0; text-align: left; font-size: 0.88rem; }
 .files li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--border); }
 .files .ic { flex: none; width: 1.2em; text-align: center; font-weight: 700; }

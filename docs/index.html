@@ -80,8 +80,9 @@
       <div class="step-body">
         <h3 id="s3">Drop in the PDFs</h3>
         <p>Drag each person's report PDFs onto their box, or click to choose files. One report from each bureau is best. Fewer still works.</p>
+        <div id="pastDrop"></div>
         <div id="drops" class="drops"></div>
-        <p class="note"><b>Updating?</b> Drop the tracker file you downloaded last time in with your new reports, and your answers from step 4 are filled in again.</p>
+        <p class="note"><b>Done this before?</b> Put last time's tracker in the <b>Past HTML report</b> box. Your card details, notes, points balances and cards you added by hand carry over, so you only answer questions about new cards. If you changed things inside the tracker, open it first and click <i>Save a copy with my edits</i> (Data &amp; profiles tab). Those edits live in your browser, not in the file, until you do.</p>
       </div>
     </article>
 
@@ -103,7 +104,6 @@
         <p>You get a single HTML file. Open it in any browser, even offline. Edits you make inside it are saved in that browser.</p>
         <div class="actions">
           <button type="button" class="btn primary" id="download" disabled>Download my tracker</button>
-          <button type="button" class="btn" id="preview" disabled>Preview in a new tab</button>
           <button type="button" class="btn ghost" id="reset">Start over</button>
         </div>
         <p id="buildMsg" class="msg" role="status" aria-live="polite"></p>
