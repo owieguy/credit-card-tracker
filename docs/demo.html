@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Tracker Demo</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f3f5f9; --surface:#ffffff; --surface-2:#eef1f6;
+  --ink:#0f1b2d; --ink-2:#5b6576; --grid:#e6e9ef; --axis:#c3c9d4;
+  --border:rgba(15,27,45,0.09); --accent:#0b4fa8; --accent-ink:#ffffff; --accent-soft:rgba(11,79,168,0.08);
+  --brand-1:#071a3d; --brand-2:#0e3878; --brand-3:#1c5bb5; --on-brand:#ffffff; --on-brand-2:rgba(255,255,255,0.72);
+  --shadow:0 1px 2px rgba(15,27,45,0.05), 0 6px 24px rgba(15,27,45,0.06);
+  --s-chase:#257de0; --s-amex:#f47230; --s-capone:#00b894; --s-citi:#f2a600; --s-other:#ee7fac;
+  --p-1:#257de0; --p-2:#f47230;
+  --good:#0aac23; --warn:#fbb315; --bad:#dc3c3d; --good-ink:#006c10;
+  --hover:rgba(11,79,168,0.06);
+  --hot-bg:#fde6da; --hot-ink:#8a3200; --hot-row:rgba(244,114,48,0.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  color-scheme: dark;
+  --page:#0a0d13; --surface:#131821; --surface-2:#1b2230;
+  --ink:#eef2f8; --ink-2:#9aa4b5; --grid:#262e3b; --axis:#3a4352;
+  --border:rgba(255,255,255,0.08); --accent:#4d8ef0; --accent-ink:#ffffff; --accent-soft:rgba(77,142,240,0.14);
+  --brand-1:#06112a; --brand-2:#0c2756; --brand-3:#16448f; --on-brand:#ffffff; --on-brand-2:rgba(255,255,255,0.7);
+  --shadow:0 1px 2px rgba(0,0,0,0.4), 0 8px 28px rgba(0,0,0,0.35);
+  --s-chase:#338ced; --s-amex:#e76624; --s-capone:#00a888; --s-citi:#d28e05; --s-other:#e24d8b;
+  --p-1:#338ced; --p-2:#e76624; --good:#0aac23; --good-ink:#53c556; --hover:rgba(77,142,240,0.10);
+  --hot-bg:#4a2412; --hot-ink:#ffb58f; --hot-row:rgba(231,102,36,0.09);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0a0d13; --surface:#131821; --surface-2:#1b2230;
+  --ink:#eef2f8; --ink-2:#9aa4b5; --grid:#262e3b; --axis:#3a4352;
+  --border:rgba(255,255,255,0.08); --accent:#4d8ef0; --accent-ink:#ffffff; --accent-soft:rgba(77,142,240,0.14);
+  --brand-1:#06112a; --brand-2:#0c2756; --brand-3:#16448f; --on-brand:#ffffff; --on-brand-2:rgba(255,255,255,0.7);
+  --shadow:0 1px 2px rgba(0,0,0,0.4), 0 8px 28px rgba(0,0,0,0.35);
+  --s-chase:#338ced; --s-amex:#e76624; --s-capone:#00a888; --s-citi:#d28e05; --s-other:#e24d8b;
+  --p-1:#338ced; --p-2:#e76624; --good:#0aac23; --good-ink:#53c556; --hover:rgba(77,142,240,0.10);
+  --hot-bg:#4a2412; --hot-ink:#ffb58f; --hot-row:rgba(231,102,36,0.09);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20}
+.brandbar{background:linear-gradient(100deg,var(--brand-1),var(--brand-2) 60%,var(--brand-3));color:var(--on-brand)}
+.wrap{max-width:1400px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:8px}
+.logo svg{display:block;flex:none}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-0.01em}
+h1 small{display:block;font-size:11px;font-weight:500;color:var(--on-brand-2);letter-spacing:0.02em}
+.subnav{background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(0,0,0,0.02)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:transparent;color:var(--ink-2);padding:14px 12px 12px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:650}
+nav button:hover{color:var(--ink)}
+.seg{display:inline-flex;background:rgba(255,255,255,0.12);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--on-brand-2);padding:6px 14px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+.seg button:hover{color:var(--on-brand)}
+.seg button[aria-pressed="true"]{background:#fff;color:#0b1f44;font-weight:650}
+.iconbtn{border:1px solid rgba(255,255,255,0.25);background:transparent;color:var(--on-brand);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.iconbtn:hover{background:rgba(255,255,255,0.12)}
+.spacer{flex:1}
+main{padding:24px 0 72px}
+section[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 4px;font-weight:700;letter-spacing:-0.01em}
+.sub{color:var(--ink-2);font-size:13px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile .k{color:var(--ink-2);font-size:12px}
+.tile .v{font-size:26px;font-weight:700;margin-top:2px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.tile .n{color:var(--ink-2);font-size:12px;margin-top:2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink-2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--axis)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--hover)}
+.muted{color:var(--ink-2)}
+.small{font-size:12px}
+.nowrap{white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 6px;border-radius:999px;border:1px solid var(--border);font-size:12px;white-space:nowrap;background:var(--surface)}
+.pill i{width:14px;height:14px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#fff}
+.pill.good i{background:var(--good)} .pill.warn i{background:var(--warn);color:#0b0b0b} .pill.bad i{background:var(--bad)} .pill.na i{background:var(--axis)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--ink-2);font-size:12px;margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:7px 16px;border-radius:999px;font:inherit;font-weight:550;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}
+.btn.sm{padding:3px 11px;font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:7px 10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+input[type=checkbox]{padding:0}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;padding-bottom:7px}
+svg text{font-family:inherit}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:320px;display:none}
+.tip b{font-size:13px}
+.tip .row{display:flex;gap:6px;align-items:center}
+.tip .key{width:12px;height:2px;display:inline-block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.reasons{margin:4px 0 0;padding-left:16px;color:var(--ink-2);font-size:12px}
+.reasons li{margin:1px 0}
+dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.dlg-h h3{margin:0;font-size:15px;flex:1}
+.dlg-b{padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;overflow:auto;max-height:calc(100vh - 170px)}
+.dlg-b label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
+.dlg-b label.wide{grid-column:1/-1}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border)}
+.flag{color:var(--bad);font-weight:600}
+.note{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--ink-2);margin:8px 0}
+.offer-name{font-weight:600}
+.hot{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--hot-bg);color:var(--hot-ink);margin-left:6px;white-space:nowrap}
+tr.hotrow td{background:var(--hot-row)} tr.hotrow td:first-child{box-shadow:inset 3px 0 0 var(--s-amex)}
+.hotcard{border-color:var(--s-amex);border-width:1px 1px 1px 4px}
+.hotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.hotitem{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--surface);transition:box-shadow .15s,transform .15s}
+.hotitem:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+main > section > .filters{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.hotitem .t{font-weight:650}
+.hotitem .why{font-size:12px;color:var(--ink-2);margin:4px 0}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);margin-left:4px}
+.spark{display:block}
+tr.sel td{background:var(--hover)} tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.clickrow{cursor:pointer}
+.up{color:var(--good-ink);font-weight:600} .down{color:var(--bad);font-weight:600}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:28px 28px 24px;margin-bottom:18px;color:var(--on-brand);
+  background:radial-gradient(120% 140% at 85% 0%, var(--brand-3) 0%, transparent 55%), linear-gradient(120deg,var(--brand-1),var(--brand-2));box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr);gap:20px;align-items:center}
+.hero .eyebrow{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--on-brand-2)}
+.hero h2{font-size:30px;line-height:1.15;margin:6px 0 4px;font-weight:750;letter-spacing:-0.02em}
+.hero p{margin:0 0 16px;color:var(--on-brand-2);max-width:560px}
+.hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px}
+.hstat{background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 12px;backdrop-filter:blur(4px)}
+.hstat .k{font-size:11px;color:var(--on-brand-2);font-weight:500}
+.hstat .v{font-size:22px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.hstat .n{font-size:11px;color:var(--on-brand-2)}
+.fan{position:relative;height:210px}
+.fan .ccart{position:absolute;left:50%;top:50%;transition:transform .25s ease}
+.fan:hover .ccart{filter:none}
+@media (max-width:820px){ .hero{grid-template-columns:1fr} .fan{height:170px} }
+/* ---------- card art ---------- */
+.ccart{position:relative;flex:none;border-radius:calc(var(--w) * 0.06);overflow:hidden;color:var(--ci);font-size:calc(var(--w) * 0.062);
+  width:var(--w);height:calc(var(--w) * 0.63);box-shadow:0 1px 2px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.18);font-family:"Inter",system-ui,sans-serif;line-height:1.1}
+.ccart::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.08));pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.ccart .iss{position:absolute;left:7%;top:9%;font-weight:750;letter-spacing:.06em;text-transform:uppercase;font-size:.95em;opacity:.95}
+.ccart .chip{position:absolute;left:7%;top:36%;width:15%;height:19%;border-radius:12%;background:linear-gradient(135deg,#e9d18f,#b8913f 60%,#f3e2ae);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ccart .ctl{position:absolute;left:25%;top:39%;width:7%;height:13%;border:solid currentColor;border-width:0 .12em 0 0;border-radius:0 50% 50% 0;opacity:.6}
+.ccart .nm{position:absolute;left:7%;bottom:9%;right:30%;font-weight:600;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccart .l4{position:absolute;left:7%;bottom:24%;font-size:.85em;letter-spacing:.12em;opacity:.85;font-variant-numeric:tabular-nums}
+.ccart .net{position:absolute;right:7%;bottom:8%;font-weight:800;font-style:italic;font-size:1.15em;letter-spacing:.02em}
+.ccart .net.mc{font-style:normal;width:2.6em;height:1.6em}
+.ccart .net.mc::before,.ccart .net.mc::after{content:"";position:absolute;top:0;width:1.6em;height:1.6em;border-radius:50%}
+.ccart .net.mc::before{left:0;background:#eb001b}
+.ccart .net.mc::after{right:0;background:#f79e1b;mix-blend-mode:screen;opacity:.9}
+.ccart.tiny .iss,.ccart.tiny .nm,.ccart.tiny .l4,.ccart.tiny .ctl{display:none}
+.ccart.tiny .net{font-size:1.6em}
+.ccart.closed{filter:grayscale(1);opacity:.55}
+img.ccart.photo{display:block;object-fit:contain;box-shadow:none;border-radius:calc(var(--w) * 0.045);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.22)) drop-shadow(0 4px 10px rgba(0,0,0,.16))}
+img.ccart.photo.closed{filter:grayscale(1) opacity(.5)}
+.fan img.ccart.photo{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.cardcell{display:flex;gap:12px;align-items:center;min-width:260px}
+.cardcell .meta{min-width:0}
+@media (max-width:640px){ h1{font-size:16px} .tile .v{font-size:20px} .hero{padding:20px} .hero h2{font-size:24px} }
+</style>
+</head>
+<body>
+
+<div id="demoBanner" style="position:relative;background:#0b4fa8;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center">
+  <span>Demo with made-up people and cards. Nothing here is real.</span>
+  <a href="./#build" style="color:#0b1f3f;background:#fff;border-radius:999px;padding:5px 14px;text-decoration:none;font-weight:700">Build yours from your credit reports →</a>
+</div>
+<header>
+  <div class="brandbar">
+    <div class="wrap top">
+      <div class="logo">
+        <svg width="38" height="26" viewBox="0 0 38 26" aria-hidden="true"><rect x="5" y="0" width="33" height="21" rx="4" fill="rgba(255,255,255,.35)"/><rect x="0" y="5" width="33" height="21" rx="4" fill="#fff"/><rect x="4" y="11" width="7" height="5" rx="1.2" fill="#d9b45b"/><rect x="4" y="20" width="14" height="2" rx="1" fill="#0e3878" opacity=".5"/></svg>
+        <h1>Card Tracker<small>Your household rewards hub</small></h1>
+      </div>
+      <div class="spacer"></div>
+    <div class="seg" id="personSeg" aria-label="Person"></div>
+      <button class="iconbtn" id="themeBtn" title="Theme: auto" aria-label="Switch light or dark theme">◐</button>
+    </div>
+  </div>
+  <div class="subnav"><div class="wrap">
+    <nav role="tablist" id="tabs">
+      <button role="tab" data-tab="wallet" aria-selected="true">Wallet</button>
+      <button role="tab" data-tab="points" aria-selected="false">Points</button>
+      <button role="tab" data-tab="recs" aria-selected="false">Recommendations</button>
+      <button role="tab" data-tab="timeline" aria-selected="false">Timeline</button>
+      <button role="tab" data-tab="odds" aria-selected="false">Approval odds</button>
+      <button role="tab" data-tab="new" aria-selected="false">Get a new card</button>
+      <button role="tab" data-tab="history" aria-selected="false">Offer history</button>
+      <button role="tab" data-tab="data" aria-selected="false">Data &amp; profiles</button>
+    </nav>
+  </div></div>
+</header>
+
+<main class="wrap">
+  <!-- WALLET -->
+  <section id="tab-wallet">
+    <div class="hero" id="walletTiles"></div>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+        <div style="flex:1;min-width:240px">
+          <h2>Card log</h2>
+          <p class="sub" style="margin:0">Every card on your credit reports, plus the details you entered (last 4, expiration, fee, bonus), applied date, current earning, downgrade timing, today's offer, and when you can get that bonus again. Click <b>Edit</b> on a row to fix or fill in a value.</p>
+        </div>
+        <button class="btn primary" id="addCardBtn">+ Add card</button>
+      </div>
+      <div class="filters" id="walletFilters" style="margin-bottom:10px">
+        <label>Show
+          <select id="wRole"><option value="">All cards</option><option value="primary">Primary (mine)</option><option value="au">Authorized user only</option><option value="fee">Annual-fee cards</option><option value="eligible">Bonus available now</option></select>
+        </label>
+        <label>Issuer
+          <select id="wIssuer"><option value="">All</option><option value="chase">Chase</option><option value="amex">American Express</option><option value="capone">Capital One</option><option value="citi">Citi</option></select>
+        </label>
+        <label>Sort by
+          <select id="wSort">
+            <option value="issuer">Issuer</option><option value="newest">Opened: newest first</option><option value="oldest">Opened: oldest first</option>
+            <option value="elig">Bonus eligible: soonest</option><option value="dg">Downgrade: soonest</option><option value="af">Annual fee: highest</option>
+            <option value="role">Primary, then AU</option><option value="person">Person</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="showClosed"> Show closed / corporate</label>
+      </div>
+      <div class="scroll"><table id="walletTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Downgrade calendar</h2>
+      <p class="sub">Cards with an annual fee. The fee usually posts on the statement after your anniversary month; downgrading within ~30 days of it posting usually gets the fee refunded.</p>
+      <div class="scroll"><table id="dgTable"></table></div>
+    </div>
+  </section>
+
+  <!-- RECOMMENDATIONS -->
+  <section id="tab-points" hidden>
+    <div class="tiles" id="ptTiles"></div>
+    <div class="card">
+      <h2>Estimated value by program</h2>
+      <p class="sub" id="ptChartSub"></p>
+      <div class="legend" id="ptLegend"></div>
+      <div id="ptChart"></div>
+    </div>
+    <div class="card">
+      <h2>Balances</h2>
+      <p class="sub">Type a new balance right in the table. It saves immediately and resets the "Updated" date. Value uses the cents-per-point figures on the Data tab.</p>
+      <div class="scroll"><table id="ptTable"></table></div>
+      <div id="ptMissing" style="margin-top:10px"></div>
+      <div class="small muted" style="margin:14px 0 6px">Add a balance</div>
+      <div class="filters" style="margin:0">
+        <label>Person<select id="pfPerson"></select></label>
+        <label>Program<select id="pfCur"></select></label>
+        <label>Balance<input type="number" id="pfBal" min="0" step="100" style="width:120px"></label>
+        <label>Held in<select id="pfCard" style="max-width:260px"></select></label>
+        <label>Note<input id="pfNote" style="width:220px" placeholder="optional"></label>
+        <button class="btn primary" type="button" id="pfAdd">Add balance</button>
+      </div>
+    </div>
+    <div class="note">Points earned on an authorized-user card go to the primary cardholder's account, so they're listed under the primary. Bank points (Chase, Amex, Capital One, Citi) live in the card account. Closing the <b>last</b> card that earns a currency forfeits its points, so move them first. Downgrading to a card in the same family keeps them. Airline and hotel points live in the loyalty account and stay if you close the card. Expiration and sharing rules are the programs' general policies. Confirm before you rely on them.</div>
+  </section>
+
+  <section id="tab-recs" hidden>
+    <div class="filters">
+      <label>Show
+        <select id="rLevel"><option value="">Everything</option><option value="bad">Act now</option><option value="warn">Soon</option><option value="good">Opportunities</option><option value="na">Tips</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" class="dropAU"> Assume AU cards removed</label>
+    </div>
+    <div id="recsBody"></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="tab-timeline" hidden>
+    <div class="card">
+      <h2>Account timeline</h2>
+      <p class="sub">Each line runs from the date the account opened to today, or to the date it closed. Click a company below, or any card's row, to show only that company's cards. Click again to show all. The shaded band is the past 24 months, the window Chase counts for 5/24.</p>
+      <div id="tlFilter" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px"></div>
+      <div class="legend" id="tlLegend"></div>
+      <div id="timelineChart"></div>
+    </div>
+    <div class="card">
+      <h2>Chase 5/24 count over time</h2>
+      <p class="sub">New personal accounts in the trailing 24 months, including authorized-user cards. Chase usually declines at 5 or more. The dashed part assumes you open no new cards.</p>
+      <label class="small muted" style="display:block;margin-bottom:6px"><input type="checkbox" class="dropAU"> What if I remove my authorized-user cards?</label>
+      <div class="legend" id="c524Legend"></div>
+      <div id="chart524"></div>
+    </div>
+  </section>
+
+  <!-- ODDS -->
+  <section id="tab-odds" hidden>
+    <div class="filters">
+      <label>Evaluate as of
+        <input type="month" id="oddsMonth">
+      </label>
+      <label class="chk"><input type="checkbox" class="dropAU"> What if I remove my authorized-user cards?</label>
+    </div>
+    <div class="note"><b>Does removing yourself as an authorized user help with Chase 5/24?</b> Usually yes. Chase counts the new accounts on your credit report when you apply. Once you're removed, most issuers stop reporting the account and it drops off your report within 1–2 statement cycles. If it lingers, you can ask each bureau to delete it, since it isn't your debt. Even without removing anything, Chase reconsideration agents will sometimes leave AU cards out of the count if you call and explain. <b>Keep</b> any old AU card that's outside the 24-month window and is your oldest account. It doesn't count toward 5/24, and removing it would shorten your credit history.</div>
+    <div id="oddsBody"></div>
+  </section>
+
+  <!-- NEW CARD -->
+  <section id="tab-new" hidden>
+    <div class="filters" id="newFilters">
+      <label>Who is applying
+        <select id="fPerson"><option value="auto">Compare both: recommend who</option></select>
+      </label>
+      <label>Max annual fee
+        <select id="fAF">
+          <option value="0">$0</option><option value="99">≤ $99</option><option value="150">≤ $150</option>
+          <option value="250">≤ $250</option><option value="400">≤ $400</option><option value="700">≤ $700</option>
+          <option value="99999" selected>Any</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fWaived" checked> First-year-free counts as $0</label>
+      <label>Min bonus points
+        <input type="number" id="fMinPts" value="50000" step="5000" min="0" style="width:120px">
+      </label>
+      <label>Min est. value ($)
+        <input type="number" id="fMinVal" value="0" step="100" min="0" style="width:110px">
+      </label>
+      <label>Apply in
+        <input type="month" id="fMonth">
+      </label>
+      <label>Type
+        <select id="fType"><option value="">Personal + business</option><option value="P">Personal</option><option value="B">Business</option></select>
+      </label>
+      <label>Category
+        <select id="fCat"><option value="">All</option><option value="airline">Airline</option><option value="hotel">Hotel</option><option value="bank">Bank points</option><option value="cash">Cash back</option></select>
+      </label>
+      <label>Sort by
+        <select id="fSort"><option value="value">Est. value</option><option value="pts">Bonus points</option><option value="af">Annual fee</option><option value="ret">Value ÷ spend</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fShowIneligible"> Show cards you can't get that month</label>
+      <label class="chk"><input type="checkbox" id="fHot"> 🔥 Hot deals only</label>
+      <label class="chk"><input type="checkbox" class="dropAU"> Assume AU cards removed</label>
+    </div>
+    <div class="card hotcard" id="hotDeals"></div>
+    <div class="note">“Points” means the welcome bonus in the card's own currency. For cash-back cards, $1 counts as 100 points, and free-night certificates are converted to the points they would cost. Est. value uses mid-range cents-per-point values (listed on the Data tab), not issuer figures. Offers come from Dec 2026 roundups (US Credit Card Guide, Frequent Miler, The Points Guy, OMAAT). <b>Confirm the offer on the issuer's site before you apply.</b></div>
+    <div class="card">
+      <h2 id="newChartTitle">Top matches by estimated welcome-bonus value</h2>
+      <p class="sub" id="newChartSub"></p>
+      <div id="newChart"></div>
+    </div>
+    <div class="card">
+      <h2>Recommended cards</h2>
+      <p class="sub" id="newCount"></p>
+      <div class="scroll"><table id="newTable"></table></div>
+    </div>
+  </section>
+
+  <!-- OFFER HISTORY -->
+  <section id="tab-history" hidden>
+    <div class="filters" id="histFilters">
+      <label>Issuer
+        <select id="hIssuer"><option value="">All</option></select>
+      </label>
+      <label>Category
+        <select id="hCat"><option value="">All</option><option value="airline">Airline</option><option value="hotel">Hotel</option><option value="bank">Bank points</option><option value="cash">Cash back</option></select>
+      </label>
+      <label>Show
+        <select id="hShow"><option value="">All cards</option><option value="good">Above typical now</option><option value="warn">Below typical now (wait)</option></select>
+      </label>
+      <label>Measure
+        <select id="hMode"><option value="pts">Bonus points</option><option value="val">Est. $ value</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="hOnlyHist" checked> Only cards with history</label>
+    </div>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
+        <div><h2 id="hTitle">Offer history</h2><p class="sub" id="hSub" style="margin:0"></p></div>
+        <label class="small muted" style="display:flex;flex-direction:column;gap:4px">Card<select id="hCard" style="max-width:320px"></select></label>
+      </div>
+      <div id="hChart" style="margin-top:10px"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <div class="small muted" style="margin-bottom:4px">Offer changes for this card</div>
+          <div class="scroll"><table id="hEntries"></table></div>
+        </div>
+        <div>
+          <div class="small muted" style="margin-bottom:4px">Log an offer you saw (adds a point to the history; if it's dated this month or later it also becomes the current offer everywhere in the tracker)</div>
+          <div class="filters" style="margin:0">
+            <label>Month<input type="month" id="hfDate"></label>
+            <label>Bonus (card's points; cash: 100 = $1)<input type="number" id="hfPts" step="5000" min="0" style="width:150px"></label>
+            <label>Extra $ value<input type="number" id="hfXv" step="50" min="0" style="width:100px" placeholder="0"></label>
+            <label>Note<input id="hfNote" placeholder="e.g. + free night, via CardMatch" style="width:220px"></label>
+            <label>Source<input id="hfSrc" placeholder="e.g. Doctor of Credit" style="width:160px"></label>
+            <button class="btn primary" id="hfAdd" type="button">Log offer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>All cards: last 24 months</h2>
+      <p class="sub" id="hCount"></p>
+      <div class="scroll"><table id="hTable"></table></div>
+    </div>
+    <div class="note">The built-in history is <b>approximate</b>. It was compiled from public offer trackers (US Credit Card Guide, Frequent Miler, Doctor of Credit) and shows the public offer, so targeted, referral and CardMatch offers can be higher. The last point is the Dec 2026 roundup. Offers you log are saved with your data, included in JSON backups, and override the built-in points.</div>
+  </section>
+
+  <!-- DATA -->
+  <section id="tab-data" hidden>
+    <div class="card">
+      <h2>Save, back up, share</h2>
+      <p class="sub">Your edits save automatically in this browser (local storage, on this computer only). Export a JSON backup now and then. You can import it on another computer, or give the other person their own copy.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn" id="exportJson">Export JSON backup</button>
+        <button class="btn" id="importJsonBtn">Import JSON…</button>
+        <input type="file" id="importJson" accept="application/json" hidden>
+        <button class="btn" id="exportCsv">Export card log as CSV (opens in Excel)</button>
+        <button class="btn" id="resetData">Reset to built-in data</button>
+      </div>
+    </div>
+    <div class="grid2" id="profiles"></div>
+    <div class="card">
+      <h2>Point valuations used</h2>
+      <p class="sub">Cents per point. Change them if you value a currency differently. The recommendations update right away.</p>
+      <div class="scroll"><table id="cppTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Where the data came from</h2>
+      <ul class="small muted" style="margin:0;padding-left:18px">
+        <li>Accounts: each person's Experian, Equifax and TransUnion report PDFs, read in your browser by the Card Tracker builder (nothing was uploaded), plus the card details you entered (see each profile's notes for report dates).</li>
+        <li>Card images (Dec 7, 2026): downloaded from each issuer's own card pages (Chase, American Express, Capital One, Citi, Bank of America, Barclays, Wells Fargo, U.S. Bank, FNBO/Amtrak, Marriott) into the <i>card_images</i> folder. Keep that folder next to this file. Cards without an image use a drawn stand-in.</li>
+        <li>Offers (Dec 2026): uscreditcardguide.com/best-credit-card-sign-up-bonus, frequentmiler.com/best-credit-card-offers, thepointsguy.com/credit-cards/best-credit-card-offers-this-month, onemileatatime.com/guides/best-credit-card-offers-bonuses, cnbc.com/select.</li>
+        <li>Issuer rules follow widely reported data points (Chase 5/24, Amex 2/90 and lifetime language with family rules, Citi 1/8, 2/65 and 48 months, Capital One about 1 card per 6 months, BoA 2/3/4, Barclays 6/24). These are rules of thumb, not published policy.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <div class="dlg-h"><h3 id="dlgTitle">Edit card</h3><button class="btn sm" value="cancel" formnovalidate>✕</button></div>
+    <div class="dlg-b" id="dlgBody"></div>
+    <div class="dlg-f">
+      <button type="button" class="btn" id="dlgDelete" style="margin-right:auto;color:var(--bad)">Delete</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="save" id="dlgSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* People: filled by build_tracker.py from tracker/config.json (stand-ins below). */
+const PEOPLE = /*@@PEOPLE@@*/[{"key": "alex", "name": "Alex"}, {"key": "jordan", "name": "Jordan"}]/*@@/PEOPLE@@*/;
+const PKEYS = PEOPLE.map(p=>p.key), P1 = PKEYS[0], P2 = PKEYS[1] || PKEYS[0];
+const pcol = p => `var(--p-${Math.max(0, PKEYS.indexOf(p)) % 2 + 1})`;
+"use strict";
+/* =========================================================================
+   DATES
+   ========================================================================= */
+const NOW = new Date(); NOW.setHours(0,0,0,0);
+const D = s => { if(!s) return null; const [y,m,d] = String(s).split('-').map(Number); return new Date(y,(m||1)-1,d||1); };
+const ymd = d => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : '';
+const ym = d => ymd(d).slice(0,7);
+const addM = (d,n) => { const x = new Date(d); const day = x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+n); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth()+1, 0).getDate())); return x; };
+const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const fmtM = d => d ? d.toLocaleDateString('en-US',{month:'short',year:'numeric'}) : '—';
+const fmtD = d => d ? d.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}) : '—';
+const monthsBetween = (a,b) => (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()) + (b.getDate()>=a.getDate()?0:-1);
+const money = n => (n==null||isNaN(n)) ? '—' : '$'+Math.round(n).toLocaleString();
+const num = n => (n==null||isNaN(n)) ? '—' : Math.round(n).toLocaleString();
+
+/* =========================================================================
+   OFFER CATALOG  (Dec 2026 roundups — verify before applying)
+   r: rules for bonus eligibility
+     lt:[ids]          lifetime: not eligible if you EVER got a bonus on any of these
+     w:[[ids,months]]  not eligible if a bonus on any of these was received within N months
+     hold:[ids]        not eligible while you currently hold any of these
+   ========================================================================= */
+const PERSONAL_SW = ['chase-sw-plus','chase-sw-premier','chase-sw-priority'];
+const DELTA_P = ['amex-delta-gold','amex-delta-plat','amex-delta-reserve'];
+const DELTA_B = ['amex-delta-gold-biz','amex-delta-plat-biz','amex-delta-reserve-biz'];
+const MARRIOTT_CHASE = ['chase-marriott-boundless','chase-marriott-bold','chase-marriott-bountiful'];
+const MARRIOTT_AMEX = ['amex-bevy','amex-brilliant','amex-marriott-biz'];
+
+const C = (id, issuer, name, type, cat, pts, cur, extra, spend, mo, af, waived, earn, r, more) =>
+  Object.assign({id, issuer, name, type, cat, pts, cur, extra, spend, mo, af, waived, earn, r: r||null}, more||{});
+
+const CATALOG = [
+  // ---------- AMERICAN EXPRESS ----------
+  C('amex-plat','amex','Platinum Card','P','bank',175000,'MR','',12000,6,895,false,'5x flights (direct/Amex Travel) & prepaid Amex Travel hotels; 1x else. Large credit bundle.'),
+  C('amex-gold','amex','Gold Card','P','bank',100000,'MR','',8000,6,325,false,'4x restaurants (to $50k), 4x US supermarkets (to $25k), 3x flights, 1x else.'),
+  C('amex-bcp','amex','Blue Cash Preferred','P','cash',30000,'CASH','$300 back',3000,6,95,true,'6% US supermarkets (to $6k) & streaming, 3% transit & US gas, 1% else.'),
+  C('amex-bce','amex','Blue Cash Everyday','P','cash',20000,'CASH','$200 back',2000,6,0,false,'3% US supermarkets, US online retail, US gas (each to $6k), 1% else.'),
+  C('amex-delta-blue','amex','Delta SkyMiles Blue','P','airline',10000,'DL','',1000,6,0,false,'2x Delta & restaurants, 1x else.'),
+  C('amex-delta-gold','amex','Delta SkyMiles Gold','P','airline',80000,'DL','',2000,6,150,true,'2x Delta, restaurants, US supermarkets; free checked bag.',{lt:DELTA_P}),
+  C('amex-delta-plat','amex','Delta SkyMiles Platinum','P','airline',90000,'DL','',3000,6,350,false,'3x Delta & hotels direct, 2x restaurants & US supermarkets; companion cert yearly.',{lt:['amex-delta-plat','amex-delta-reserve']}),
+  C('amex-delta-reserve','amex','Delta SkyMiles Reserve','P','airline',125000,'DL','',5000,6,650,false,'3x Delta, 1x else; Sky Club access, companion cert.',{lt:['amex-delta-reserve']}),
+  C('amex-delta-gold-biz','amex','Delta SkyMiles Gold Business','B','airline',85000,'DL','',6000,6,150,true,'2x Delta, restaurants, US shipping, US advertising.',{lt:DELTA_B}),
+  C('amex-delta-plat-biz','amex','Delta SkyMiles Platinum Business','B','airline',100000,'DL','',10000,6,350,false,'3x Delta & hotels direct, 1.5x on $5k+ purchases.',{lt:['amex-delta-plat-biz','amex-delta-reserve-biz']}),
+  C('amex-delta-reserve-biz','amex','Delta SkyMiles Reserve Business','B','airline',125000,'DL','',15000,6,650,false,'3x Delta, 1.5x on $5k+ purchases; Sky Club.',{lt:['amex-delta-reserve-biz']}),
+  C('amex-hilton','amex','Hilton Honors Card','P','hotel',70000,'HH','+ free night',2000,6,0,false,'7x Hilton, 5x US restaurants, supermarkets, gas; 3x else.',{lt:['amex-hilton','amex-hilton-surpass','amex-hilton-aspire']},{extraVal:150}),
+  C('amex-hilton-surpass','amex','Hilton Honors Surpass','P','hotel',130000,'HH','+ free night (ends 1/13/27)',3000,6,150,false,'12x Hilton; 6x US restaurants, supermarkets, gas; 4x US online retail; 3x else.',{lt:['amex-hilton-surpass','amex-hilton-aspire']},{extraVal:250}),
+  C('amex-hilton-aspire','amex','Hilton Honors Aspire','P','hotel',200000,'HH','+ free night',6000,6,550,false,'14x Hilton, 7x flights/car rentals, 3x else; Diamond status, annual free night.',{lt:['amex-hilton-aspire']},{extraVal:400}),
+  C('amex-hilton-biz','amex','Hilton Honors Business','B','hotel',150000,'HH','+ free night',8000,6,195,false,'12x Hilton, 5x on first $100k/yr, 3x after.',{lt:['amex-hilton-biz']},{extraVal:250}),
+  C('amex-bevy','amex','Marriott Bonvoy Bevy','P','hotel',150000,'MB','+ $250 credit',5000,6,250,false,'6x Marriott, 4x restaurants & US supermarkets (to $15k), 2x else.',{lt:['amex-bevy','amex-brilliant'],w:[[MARRIOTT_CHASE,24]]},{extraVal:250}),
+  C('amex-brilliant','amex','Marriott Bonvoy Brilliant','P','hotel',100000,'MB','',6000,6,650,false,'6x Marriott, 3x restaurants & direct airline, 2x else; 85k free night yearly.',{lt:['amex-brilliant'],w:[[MARRIOTT_CHASE,24]]}),
+  C('amex-marriott-biz','amex','Marriott Bonvoy Business','B','hotel',75000,'MB','',6000,6,125,false,'6x Marriott; 4x restaurants, US gas, wireless, shipping; 2x else.',{lt:['amex-marriott-biz']}),
+  C('amex-bizplat','amex','Business Platinum','B','bank',300000,'MR','up to',20000,3,895,false,'5x flights & prepaid hotels on Amex Travel, 2x key business categories & $5k+ purchases.'),
+  C('amex-bizgold','amex','Business Gold','B','bank',200000,'MR','up to',15000,3,375,false,'4x your top 2 business categories (to $150k), 3x Amex Travel flights & prepaid hotels.'),
+  C('amex-bbp','amex','Blue Business Plus','B','bank',50000,'MR','',5000,3,0,false,'2x on first $50k/yr, 1x after.'),
+  C('amex-bbc','amex','Blue Business Cash','B','cash',50000,'CASH','$500 back',5000,3,0,false,'2% on first $50k/yr, 1% after.'),
+  C('amex-graphite','amex','Graphite Business Cash','B','cash',200000,'CASH','$2,000 back',50000,6,295,false,'5% prepaid flights/hotels via Amex Travel, 2% else.'),
+
+  // ---------- CHASE ----------
+  C('chase-csp','chase','Sapphire Preferred','P','bank',75000,'UR','',5000,3,95,false,'5x Chase Travel, 3x dining, streaming & online grocery, 2x other travel, 1x else.',{lt:['chase-csp']}),
+  C('chase-csr','chase','Sapphire Reserve','P','bank',100000,'UR','',6000,3,795,false,'8x Chase Travel, 4x flights & hotels direct, 3x dining, 1x else.',{lt:['chase-csr']}),
+  C('chase-csr-biz','chase','Sapphire Reserve for Business','B','bank',200000,'UR','',30000,6,795,false,'8x Chase Travel, 4x flights & hotels direct, 3x social media & search ads.',{lt:['chase-csr-biz']}),
+  C('chase-cfu','chase','Freedom Unlimited','P','cash',20000,'CASH','$200 back',500,3,0,false,'1.5% everywhere, 3% dining & drugstores, 5% Chase Travel. Pairs with Sapphire for points.'),
+  C('chase-cff','chase','Freedom Flex','P','cash',20000,'CASH','$200 back',500,3,0,false,'5% rotating quarterly categories (to $1,500), 3% dining & drugstores, 1% else.'),
+  C('chase-ink-pref','chase','Ink Business Preferred','B','bank',100000,'UR','',8000,3,95,false,'3x travel, shipping, internet/cable/phone, social & search ads (to $150k), 1x else.'),
+  C('chase-ink-cash','chase','Ink Business Cash','B','bank',75000,'UR','',6000,3,0,false,'5x office supply & internet/cable/phone (to $25k), 2x gas & restaurants (to $25k), 1x.'),
+  C('chase-ink-unl','chase','Ink Business Unlimited','B','bank',75000,'UR','',6000,3,0,false,'1.5x everywhere.'),
+  C('chase-ink-premier','chase','Ink Business Premier','B','cash',100000,'CASH','$1,000 back',10000,3,195,false,'2% everywhere, 2.5% on $5k+ purchases, 5% Chase Travel.'),
+  C('chase-united-gateway','chase','United Gateway','P','airline',50000,'UA','',1000,3,0,false,'2x United, gas, local transit; 1x else.'),
+  C('chase-united-explorer','chase','United Explorer','P','airline',80000,'UA','up to',3000,3,150,true,'2x United, dining, hotels direct; free checked bag; 2 club passes.'),
+  C('chase-united-quest','chase','United Quest','P','airline',90000,'UA','up to',4000,3,350,false,'3x United, 2x dining, streaming & other travel; 2 free bags.'),
+  C('chase-united-club','chase','United Club Card','P','airline',100000,'UA','up to',5000,3,695,false,'4x United, 2x dining & travel; United Club membership.'),
+  C('chase-united-biz','chase','United Business','B','airline',100000,'UA','',5000,3,150,false,'2x United, dining, gas, office supply, local transit.'),
+  C('chase-united-club-biz','chase','United Club Business','B','airline',100000,'UA','',5000,3,695,false,'2x United, 1.5x else; United Club membership.'),
+  C('chase-sw-plus','chase','Southwest Rapid Rewards Plus','P','airline',80000,'WN','',1000,3,99,false,'2x Southwest, 1x else; anniversary points.',{hold:PERSONAL_SW,w:[[PERSONAL_SW,24]]}),
+  C('chase-sw-premier','chase','Southwest Rapid Rewards Premier','P','airline',85000,'WN','',2000,3,149,false,'3x Southwest, 2x gas & restaurants, 1x else.',{hold:PERSONAL_SW,w:[[PERSONAL_SW,24]]}),
+  C('chase-sw-priority','chase','Southwest Rapid Rewards Priority','P','airline',90000,'WN','',3000,3,229,false,'3x Southwest, 2x gas & restaurants; yearly travel credit.',{hold:PERSONAL_SW,w:[[PERSONAL_SW,24]]}),
+  C('chase-sw-perf-biz','chase','Southwest Performance Business','B','airline',80000,'WN','',5000,3,299,false,'4x Southwest, 3x hotels, 2x rideshare & social ads.'),
+  C('chase-sw-premier-biz','chase','Southwest Premier Business','B','airline',60000,'WN','',3000,3,149,false,'3x Southwest, 2x rideshare, 1x else.'),
+  C('chase-hyatt','chase','World of Hyatt','P','hotel',60000,'HY','4 free nights, Cat 1–4 (≈60k pts)',5000,3,95,false,'4x Hyatt, 2x dining, flights direct, transit, gyms; free night each year.'),
+  C('chase-hyatt-biz','chase','World of Hyatt Business','B','hotel',70000,'HY','',7000,3,199,false,'4x Hyatt, 2x your top 3 business categories.'),
+  C('chase-ihg','chase','IHG One Rewards Traveler','P','hotel',80000,'IHG','',2000,3,0,false,'5x IHG, 3x dining, utilities, streaming, gas; 2x else.'),
+  C('chase-ihg-premier','chase','IHG One Rewards Premier','P','hotel',140000,'IHG','',3000,3,99,false,'10x IHG, 5x travel, dining, gas; 3x else; anniversary free night.'),
+  C('chase-ihg-premier-select','chase','IHG One Rewards Premier Select','P','hotel',150000,'IHG','',4000,3,350,false,'Premium IHG card: 10x IHG plus elevated categories (verify terms).'),
+  C('chase-marriott-boundless','chase','Marriott Bonvoy Boundless','P','hotel',150000,'MB','3 free nights (50k each)',3000,3,95,false,'6x Marriott, 3x grocery, gas, dining (to $6k), 2x else; 35k free night yearly.',{w:[[MARRIOTT_CHASE,24],[MARRIOTT_AMEX,24]]}),
+  C('chase-marriott-bold','chase','Marriott Bonvoy Bold','P','hotel',45000,'MB','',1000,3,0,false,'3x Marriott, 2x grocery, rideshare, dining & streaming, 1x else.',{w:[[MARRIOTT_CHASE,24],[MARRIOTT_AMEX,24]]}),
+  C('chase-marriott-bountiful','chase','Marriott Bonvoy Bountiful','P','hotel',85000,'MB','',4000,3,250,false,'6x Marriott, 4x dining & grocery (to $15k), 2x else.',{w:[[MARRIOTT_CHASE,24],[MARRIOTT_AMEX,24]]}),
+  C('chase-ba','chase','British Airways Visa','P','airline',75000,'AV','up to 90k',5000,3,95,false,'3x BA, Aer Lingus, Iberia; 2x hotels; 1x else.'),
+  C('chase-aerlingus','chase','Aer Lingus Visa','P','airline',75000,'AV','',5000,3,95,false,'3x Aer Lingus, BA, Iberia; 2x hotels.'),
+  C('chase-iberia','chase','Iberia Visa','P','airline',75000,'AV','',5000,3,95,false,'3x Iberia, BA, Aer Lingus; 2x hotels.'),
+  C('chase-aeroplan','chase','Aeroplan Card','P','airline',60000,'AC','up to 80k',3000,3,95,false,'3x Air Canada, grocery, dining; 1x else.'),
+
+  // ---------- CITI ----------
+  C('citi-strata-elite','citi','Strata Elite','P','bank',75000,'TY','',6000,3,595,false,'12x hotels/cars & 6x air on Citi Travel, 6x dining Fri–Sat nights, 1.5x else.'),
+  C('citi-strata-premier','citi','Strata Premier','P','bank',60000,'TY','',4000,3,95,false,'10x hotels/cars on Citi Travel; 3x air, hotels, restaurants, supermarkets, gas/EV; 1x.'),
+  C('citi-double-cash','citi','Double Cash','P','cash',20000,'CASH','$200 back',1500,6,0,false,'2% everywhere (1% when you buy, 1% when you pay).'),
+  C('citi-aa-plat','citi','AAdvantage Platinum Select','P','airline',80000,'AA','',3500,4,99,true,'2x AA, restaurants, gas; 1x else; free checked bag.'),
+  C('citi-aa-biz','citi','CitiBusiness AAdvantage Platinum Select','B','airline',75000,'AA','',5000,5,99,true,'2x AA, telecom, cable/satellite, car rentals, gas.'),
+  C('citi-aa-globe','citi','AAdvantage Globe','P','airline',60000,'AA','',3000,3,350,false,'3x AA, 2x restaurants & transit; Admirals Club passes.'),
+  C('citi-aa-exec','citi','AAdvantage Executive','P','airline',85000,'AA','',8000,3,595,false,'4x AA, 10x hotels/cars via AA; Admirals Club membership.'),
+  C('citi-aa-mileup','citi','AAdvantage MileUp','P','airline',25000,'AA','15k miles + $100',1000,3,0,false,'2x AA & grocery, 1x else. Usual downgrade target for the Platinum Select.'),
+
+  // ---------- CAPITAL ONE ----------
+  C('capone-venture-x','capone','Venture X','P','bank',75000,'C1','',4000,3,395,false,'2x everywhere, 10x hotels/cars & 5x flights on the portal; $300 travel credit; 10k anniversary miles.',{w:[[['capone-venture-x','capone-venture'],48]]}),
+  C('capone-venture','capone','Venture','P','bank',75000,'C1','+ $300 travel credit',4000,3,95,false,'2x everywhere, 5x hotels & cars on the portal.',{w:[[['capone-venture-x','capone-venture'],48]]},{extraVal:300}),
+  C('capone-ventureone','capone','VentureOne','P','bank',40000,'C1','',1000,3,0,false,'1.25x everywhere. $0 downgrade target for Venture.'),
+  C('capone-vx-biz','capone','Venture X Business','B','bank',300000,'C1','+ $1,000 travel (up to)',120000,4,395,false,'2x everywhere, 10x/5x on the portal; $300 travel credit.'),
+  C('capone-venture-biz','capone','Venture Business (Spark Miles)','B','bank',100000,'C1','',10000,3,95,false,'2x everywhere.'),
+  C('capone-spark-cash-plus','capone','Spark Cash Plus','B','cash',200000,'CASH','$2,000 back',30000,3,150,false,'2% everywhere (charge card).'),
+  C('capone-spark-cash','capone','Spark Cash','B','cash',100000,'CASH','$1,000 back',10000,3,95,true,'2% everywhere.'),
+  C('capone-savor','capone','Savor','P','cash',20000,'CASH','$200 back',500,3,0,false,'3% dining, entertainment, streaming, grocery; 1% else.'),
+
+  // ---------- BANK OF AMERICA ----------
+  C('boa-atmos-ascent','boa','Atmos Rewards Ascent (Alaska)','P','airline',80000,'AS','up to',5000,3,95,false,'3x Alaska/Hawaiian, 2x gas, EV, transit, streaming; companion fare.'),
+  C('boa-atmos-summit','boa','Atmos Rewards Summit (Alaska)','P','airline',80000,'AS','+ 25k companion award',4000,3,395,false,'3x Alaska, dining & foreign spend; 1x else.'),
+  C('boa-atmos-biz','boa','Atmos Rewards Business (Alaska)','B','airline',90000,'AS','',6000,3,195,false,'3x Alaska/Hawaiian, 2x dining, 1x else.'),
+  C('boa-pr','boa','Premium Rewards','P','bank',60000,'BOA','',4000,3,95,false,'2x travel & dining, 1.5x else (more with Preferred Rewards).'),
+  C('boa-pre','boa','Premium Rewards Elite','P','bank',75000,'BOA','',5000,3,550,false,'2x travel & dining, 1.5x else.'),
+  C('boa-afklm','boa','Air France KLM Visa','P','airline',70000,'FB','+ 100 XP',3000,3,89,false,'3x Air France/KLM/SkyTeam, 3x dining, 1.5x else.'),
+
+  // ---------- BARCLAYS ----------
+  C('barclays-jetblue-plus','barclays','JetBlue Plus','P','airline',75000,'B6','',1000,3,99,false,'6x JetBlue, 2x dining & grocery, 1x else; free bag.'),
+  C('barclays-jetblue-premier','barclays','JetBlue Premier','P','airline',80000,'B6','',5000,3,499,false,'Premium JetBlue card: Mosaic perks.'),
+  C('barclays-jetblue-biz','barclays','JetBlue Business','B','airline',50000,'B6','',1000,3,99,false,'6x JetBlue, 2x dining & office supply.'),
+  C('barclays-wyndham-plus','barclays','Wyndham Rewards Earner Plus','P','hotel',90000,'WY','up to',1000,3,95,true,'6x Wyndham & gas, 4x dining & grocery, 1x else.'),
+
+  // ---------- OTHER ----------
+  C('wf-autograph-journey','wells','Autograph Journey','P','bank',60000,'WF','',4000,3,95,false,'5x hotels, 4x airlines, 3x dining & other travel, 1x else.'),
+  C('wf-active-cash','wells','Active Cash','P','cash',20000,'CASH','$200 back',500,3,0,false,'2% everywhere.'),
+  C('usb-altitude-connect-biz','usbank','Business Altitude Connect','B','bank',75000,'USB','',6000,6,95,true,'4x travel & gas, 2x dining.'),
+  C('usb-triple-cash-biz','usbank','Business Triple Cash','B','cash',75000,'CASH','$750 back',6000,6,0,false,'3% gas, office supply, phone, restaurants; 1% else.'),
+  C('syf-virgin-red','synchrony','Virgin Red Rewards Mastercard','P','airline',75000,'VS','',4000,3,99,false,'3x Virgin, 1.5x else.'),
+  C('fnbo-amtrak','fnbo','Amtrak Guest Rewards Preferred','P','airline',30000,'AMT','',1500,3,99,false,'3x Amtrak, 2x travel & dining.'),
+];
+const CAT_BY_ID = Object.fromEntries(CATALOG.map(c=>[c.id,c]));
+
+/* 🔥 Deals the blogs are flagging right now (Dec 2026). why = what makes it stand out; src = where it was reported. */
+const HOT = {
+  'capone-venture':        {why:'Arguably the best Venture offer ever: 75k miles plus a $300 travel credit. Flagged as "ending soon."', src:'AwardWallet, Upgraded Points'},
+  'amex-hilton-surpass':   {why:'Limited-time 130k points plus a free night, at only $3k spend.', ends:'2027-01-13', src:'Motley Fool, Frequent Miler'},
+  'amex-hilton':           {why:'No annual fee: 70k plus a free night, limited time.', ends:'2027-01-13', src:'Frequent Miler'},
+  'amex-hilton-aspire':    {why:'Highest-ever points offer on the Aspire (200k plus a free night).', src:'The Points Guy'},
+  'chase-hyatt':           {why:'4 free nights at Category 1–4 Hyatts. The offer is reported to end soon.', ends:'2026-12-17', src:'The Points Guy roundup'},
+  'citi-aa-plat':          {why:'80k limited-time offer, and the annual fee rises to $150 on Jan 24, 2027.', src:'The Points Guy'},
+  'chase-csr-biz':         {why:'Limited-time 200k Ultimate Rewards (needs $30k spend).', src:'One Mile at a Time'},
+  'boa-atmos-biz':         {why:'90k points, the highest this card has offered (Dec 1, 2026).', src:'Pocket Finance Club, Frequent Miler'},
+  'amex-plat':             {why:'Up to 175k MR (some applicants are seeing 200k). Elevated.', src:'The Points Guy, USCCG'},
+  'amex-bizplat':          {why:'Up to 300k MR, near the all-time high.', src:'The Points Guy, USCCG'},
+  'amex-bizgold':          {why:'Up to 200k MR, an elevated offer.', src:'USCCG'},
+  'chase-sw-priority':     {why:'90k points, reported as ending soon.', src:'US Credit Card Guide'},
+  'chase-sw-plus':         {why:'80k points for only $1,000 spend.', src:'Points to Pictures'},
+  'amex-bevy':             {why:'150k plus a $250 credit, well above the usual 85k.', src:'Frequent Miler, USCCG'},
+  'chase-marriott-boundless':{why:'3 free nights (50k each) is the strongest Boundless offer type.', src:'Frequent Miler'},
+  'capone-vx-biz':         {why:'Up to 300k plus a $1,000 travel credit (very high spend).', src:'USCCG'},
+  'chase-ink-pref':        {why:'100k UR for $8k spend. Doesn\'t add to 5/24.', src:'WalletHub, Upgraded Points'},
+};
+for(const [id,h] of Object.entries(HOT)) if(CAT_BY_ID[id]) CAT_BY_ID[id].hot = h;
+
+/* 📈 Public welcome-offer history, Dec 2024 → Nov 2026. [month offer started, points, note?, extra $?]
+   Points are in the card's own currency (cash cards: 100 = $1). APPROXIMATE: compiled from public offer
+   trackers (USCCG, Frequent Miler, Doctor of Credit). The Dec 2026 catalog offer is appended automatically. */
+const SNAP = '2026-12';
+const OFFER_HISTORY = {
+  'amex-plat':            [['2024-12',80000],['2025-09',100000,'Card refresh, AF to $895'],['2026-05',150000]],
+  'amex-gold':            [['2024-12',60000],['2025-03',100000,'"As high as" 100k (varies by applicant)'],['2025-08',60000],['2025-10',100000]],
+  'amex-bizplat':         [['2024-12',150000],['2025-07',200000],['2026-09',250000,'Up to 250k']],
+  'amex-bizgold':         [['2024-12',100000],['2025-09',200000,'Up to 200k after refresh']],
+  'amex-bbp':             [['2024-12',15000],['2025-06',50000,'Elevated, 0% intro APR dropped']],
+  'amex-delta-gold':      [['2024-12',50000],['2025-01',80000,'Seasonal elevated offer'],['2025-04',50000],['2025-09',70000],['2025-11',50000],['2026-02',80000],['2026-04',50000]],
+  'amex-delta-plat':      [['2024-12',60000],['2025-01',90000,'Seasonal elevated offer'],['2025-04',60000],['2025-09',80000],['2025-11',60000],['2026-02',90000],['2026-04',60000]],
+  'amex-delta-reserve':   [['2024-12',70000],['2025-01',100000,'Seasonal elevated offer'],['2025-04',70000],['2025-09',100000],['2025-11',70000],['2026-02',125000],['2026-04',70000]],
+  'amex-hilton':          [['2024-12',70000],['2025-02',100000],['2025-05',70000],['2026-10',70000,'+ free night',150]],
+  'amex-hilton-surpass':  [['2024-12',130000],['2025-03',155000,'+ free night',250],['2025-05',130000],['2026-10',130000,'+ free night',250]],
+  'amex-hilton-aspire':   [['2024-12',150000],['2025-03',175000],['2025-06',150000],['2026-09',200000,'+ free night',400]],
+  'amex-bevy':            [['2024-12',85000],['2025-03',155000],['2025-05',85000],['2025-10',125000],['2026-01',85000],['2026-09',150000,'+ $250 credit',250]],
+  'amex-brilliant':       [['2024-12',95000],['2025-03',185000],['2025-05',95000],['2026-03',100000]],
+  'chase-csp':            [['2024-12',60000],['2025-04',100000,'Elevated'],['2025-06',75000],['2025-12',60000],['2026-05',75000]],
+  'chase-csr':            [['2024-12',60000],['2025-06',100000,'Refresh, AF to $795'],['2025-09',125000,'Elevated'],['2025-11',100000]],
+  'chase-ink-pref':       [['2024-12',90000],['2025-04',100000]],
+  'chase-ink-cash':       [['2024-12',75000],['2025-02',90000,'$900 elevated'],['2025-05',75000],['2025-10',90000],['2026-01',75000]],
+  'chase-ink-unl':        [['2024-12',75000],['2025-02',90000,'$900 elevated'],['2025-05',75000]],
+  'chase-united-explorer':[['2024-12',60000],['2025-03',70000],['2025-06',60000],['2025-10',80000],['2026-01',60000],['2026-09',80000]],
+  'chase-united-quest':   [['2024-12',70000],['2025-03',80000],['2025-06',70000],['2025-10',90000],['2026-01',70000],['2026-09',90000]],
+  'chase-sw-plus':        [['2024-12',50000],['2025-01',50000,'+ Companion Pass (limited)'],['2025-04',60000],['2025-09',85000],['2025-12',50000],['2026-03',60000]],
+  'chase-sw-priority':    [['2024-12',50000],['2025-01',50000,'+ Companion Pass (limited)'],['2025-04',60000],['2025-09',85000],['2025-12',50000],['2026-03',75000]],
+  'chase-marriott-boundless':[['2024-12',150000,'3 free nights (50k each)'],['2025-05',125000],['2025-08',150000,'3 free nights (50k each)'],['2026-01',100000],['2026-06',150000,'3 free nights (50k each)']],
+  'chase-ihg-premier':    [['2024-12',140000],['2025-04',175000],['2025-07',140000],['2026-02',165000],['2026-05',140000]],
+  'chase-hyatt':          [['2024-12',60000,'30k + up to 30k on spend'],['2025-09',60000,'5 free nights Cat 1–4']],
+  'chase-ba':             [['2024-12',75000],['2025-05',85000],['2025-08',75000],['2026-08',90000,'up to 90k']],
+  'chase-aeroplan':       [['2024-12',60000],['2025-03',75000],['2025-06',60000]],
+  'citi-strata-premier':  [['2024-12',75000],['2025-03',60000],['2025-08',75000],['2026-05',60000]],
+  'citi-aa-plat':         [['2024-12',75000],['2025-04',50000],['2025-08',80000],['2025-11',50000]],
+  'citi-aa-exec':         [['2024-12',70000],['2025-07',100000,'Elevated after refresh'],['2025-10',70000]],
+  'capone-venture-x':     [['2024-12',75000],['2025-03',100000,'Elevated'],['2025-05',75000]],
+  'capone-venture':       [['2024-12',75000],['2025-02',75000,'+ $250 travel credit',250],['2025-05',75000],['2026-10',75000,'+ $300 travel credit',300]],
+  'capone-spark-cash-plus':[['2024-12',120000,'$1,200 back'],['2025-06',200000,'$2,000 back']],
+  'boa-atmos-ascent':     [['2024-12',60000,'+ companion fare'],['2025-03',70000],['2025-08',60000,'Rebranded Atmos Ascent'],['2026-06',80000]],
+  'barclays-jetblue-plus':[['2024-12',60000],['2025-05',40000],['2025-11',75000]],
+};
+const ISSUER_NAME = {amex:'American Express',chase:'Chase',citi:'Citi',capone:'Capital One',boa:'Bank of America',barclays:'Barclays',wells:'Wells Fargo',usbank:'U.S. Bank',synchrony:'Synchrony',fnbo:'FNBO',store:'Store card',other:'Other'};
+const CUR_NAME = {MR:'Amex MR',UR:'Chase UR',TY:'Citi ThankYou',C1:'Capital One miles',BOA:'BoA points',WF:'Wells Fargo pts',USB:'U.S. Bank pts',DL:'Delta miles',UA:'United miles',AA:'AAdvantage miles',WN:'Southwest pts',AS:'Atmos (Alaska) pts',AV:'Avios',AC:'Aeroplan pts',B6:'JetBlue pts',FB:'Flying Blue miles',VS:'Virgin pts',AMT:'Amtrak pts',HH:'Hilton pts',MB:'Marriott pts',HY:'Hyatt pts',IHG:'IHG pts',WY:'Wyndham pts',CASH:'cash (100 = $1)'};
+const DEFAULT_CPP = {MR:1.8,UR:1.8,TY:1.6,C1:1.7,BOA:1.0,WF:1.3,USB:1.0,DL:1.2,UA:1.3,AA:1.5,WN:1.3,AS:1.4,AV:1.4,AC:1.5,B6:1.3,FB:1.3,VS:1.4,AMT:2.0,HH:0.5,MB:0.8,HY:1.7,IHG:0.5,WY:0.9,CASH:1.0};
+
+/* =========================================================================
+   ACCOUNTS: filled by build_tracker.py from credit reports + details the user entered (tracker/accounts.json).
+   Everything between the @@ markers below is STAND-IN DEMO DATA (fake people, cards and history).
+   origProduct = card the bonus was earned on (drives "eligible again")
+   ========================================================================= */
+const SEED_CARDS = /*@@SEED_CARDS@@*/[
+ {
+  "role": "primary",
+  "origProduct": "chase-csp",
+  "currentProduct": "chase-csp",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 420,
+  "cardName": "Alex",
+  "af": 95,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "→ Freedom Unlimited ($0) if the perks stop paying off",
+  "refunded": "",
+  "intro": "60,000 UR",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "85,000 UR",
+  "biz": "P",
+  "notes": "",
+  "id": "d-a1",
+  "person": "alex",
+  "issuer": "Chase",
+  "name": "Sapphire Preferred",
+  "last4": "1111",
+  "exp": "2028-02-29",
+  "limit": 12000,
+  "cardholder": "Alex",
+  "opened": "2024-02-10"
+ },
+ {
+  "role": "primary",
+  "origProduct": "chase-cfu",
+  "currentProduct": "chase-cfu",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 135,
+  "cardName": "Alex",
+  "af": 0,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "$200",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "",
+  "id": "d-a2",
+  "person": "alex",
+  "issuer": "Chase",
+  "name": "Freedom Unlimited",
+  "last4": "2222",
+  "exp": "2027-05-31",
+  "limit": 8000,
+  "cardholder": "Alex",
+  "opened": "2021-05-14"
+ },
+ {
+  "role": "primary",
+  "origProduct": "amex-gold",
+  "currentProduct": "amex-gold",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Alex",
+  "af": 325,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "No $0 version: keep or cancel before the fee",
+  "refunded": "",
+  "intro": "60,000 MR",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "",
+  "id": "d-a3",
+  "person": "alex",
+  "issuer": "American Express",
+  "name": "Gold Card",
+  "last4": "3001",
+  "exp": "2030-09-30",
+  "limit": null,
+  "cardholder": "Alex",
+  "opened": "2025-09-03"
+ },
+ {
+  "role": "primary",
+  "origProduct": "capone-venture-x",
+  "currentProduct": "capone-venture-x",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Alex",
+  "af": 395,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "75,000 miles",
+  "bonusEarned": "N",
+  "pctUsed": 40,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "Spend $4,000 by 6/20/26 for the bonus.",
+  "id": "d-a4",
+  "person": "alex",
+  "issuer": "Capital One",
+  "name": "Venture X",
+  "last4": "4004",
+  "exp": "2031-03-31",
+  "limit": 20000,
+  "cardholder": "Alex",
+  "opened": "2026-03-20"
+ },
+ {
+  "role": "au",
+  "origProduct": "amex-hilton-surpass",
+  "currentProduct": "amex-hilton-surpass",
+  "active": "Y",
+  "inUse": "N",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Alex",
+  "af": null,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "",
+  "bonusEarned": "n/a",
+  "pctUsed": null,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "Authorized user on Jordan's card. Counts toward Chase 5/24.",
+  "id": "d-a5",
+  "person": "alex",
+  "issuer": "American Express",
+  "name": "Hilton Honors Surpass: AU on Jordan's",
+  "last4": "5005",
+  "exp": "2030-11-30",
+  "limit": 15000,
+  "cardholder": "Jordan",
+  "opened": "2025-11-02"
+ },
+ {
+  "role": "primary",
+  "origProduct": "citi-double-cash",
+  "currentProduct": "citi-double-cash",
+  "active": "Y",
+  "inUse": "N",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Alex",
+  "af": 0,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "—",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "Oldest card in Alex's name. Keep it open.",
+  "id": "d-a6",
+  "person": "alex",
+  "issuer": "Citi",
+  "name": "Double Cash",
+  "last4": "6006",
+  "exp": "2027-07-31",
+  "limit": 5500,
+  "cardholder": "Alex",
+  "opened": "2018-07-01"
+ },
+ {
+  "role": "primary",
+  "origProduct": "amex-delta-gold",
+  "currentProduct": "amex-delta-blue",
+  "active": "Y",
+  "inUse": "N",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Jordan",
+  "af": 0,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "Done: Gold → Blue",
+  "refunded": "Y",
+  "intro": "70,000 Delta miles",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "",
+  "id": "d-j1",
+  "person": "jordan",
+  "issuer": "American Express",
+  "name": "Delta SkyMiles Gold (now Blue)",
+  "last4": "7007",
+  "exp": "2027-06-30",
+  "limit": 9000,
+  "cardholder": "Jordan",
+  "opened": "2023-06-15"
+ },
+ {
+  "role": "primary",
+  "origProduct": "amex-hilton-surpass",
+  "currentProduct": "amex-hilton-surpass",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 310,
+  "cardName": "Jordan",
+  "af": 150,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "130,000 Hilton pts + free night",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "Free night certificate",
+  "biz": "P",
+  "notes": "",
+  "id": "d-j2",
+  "person": "jordan",
+  "issuer": "American Express",
+  "name": "Hilton Honors Surpass",
+  "last4": "8008",
+  "exp": "2030-11-30",
+  "limit": 15000,
+  "cardholder": "Jordan",
+  "opened": "2025-11-02"
+ },
+ {
+  "role": "primary",
+  "origProduct": "chase-marriott-boundless",
+  "currentProduct": "chase-marriott-boundless",
+  "active": "Y",
+  "inUse": "N",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Jordan",
+  "af": 95,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "2027-01-15",
+  "downgradeNote": "→ Marriott Bold ($0)",
+  "refunded": "",
+  "intro": "3 free nights",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "",
+  "id": "d-j3",
+  "person": "jordan",
+  "issuer": "Chase",
+  "name": "Marriott Bonvoy Boundless",
+  "last4": "9009",
+  "exp": "2028-08-31",
+  "limit": 14000,
+  "cardholder": "Jordan",
+  "opened": "2024-08-19"
+ },
+ {
+  "role": "primary",
+  "origProduct": "citi-aa-plat",
+  "currentProduct": "citi-aa-plat",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 88,
+  "cardName": "Jordan",
+  "af": 99,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "2027-05-01",
+  "downgradeNote": "→ AAdvantage MileUp ($0)",
+  "refunded": "",
+  "intro": "75,000 AA miles",
+  "bonusEarned": "Y",
+  "pctUsed": 100,
+  "offerAgainNote": "",
+  "remaining": "70,000 AA miles",
+  "biz": "P",
+  "notes": "",
+  "id": "d-j4",
+  "person": "jordan",
+  "issuer": "Citi",
+  "name": "AAdvantage Platinum Select",
+  "last4": "1212",
+  "exp": "2031-05-31",
+  "limit": 10000,
+  "cardholder": "Jordan",
+  "opened": "2026-05-05"
+ },
+ {
+  "role": "au",
+  "origProduct": "chase-cfu",
+  "currentProduct": "chase-cfu",
+  "active": "Y",
+  "inUse": "Y",
+  "balance": "0",
+  "repBal": 135,
+  "cardName": "Jordan",
+  "af": null,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "",
+  "bonusEarned": "n/a",
+  "pctUsed": null,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "Opened 2021, so it's outside the 5/24 window.",
+  "id": "d-j5",
+  "person": "jordan",
+  "issuer": "Chase",
+  "name": "Freedom Unlimited: AU on Alex's",
+  "last4": "1313",
+  "exp": "2027-05-31",
+  "limit": 8000,
+  "cardholder": "Alex",
+  "opened": "2021-05-14"
+ },
+ {
+  "role": "primary",
+  "origProduct": "",
+  "currentProduct": "",
+  "active": "Y",
+  "inUse": "N",
+  "balance": "0",
+  "repBal": 0,
+  "cardName": "Jordan",
+  "af": null,
+  "closed": "",
+  "openedSrc": "report",
+  "downgradeDate": "",
+  "downgradeNote": "",
+  "refunded": "",
+  "intro": "",
+  "bonusEarned": "?",
+  "pctUsed": null,
+  "offerAgainNote": "",
+  "remaining": "",
+  "biz": "P",
+  "notes": "Demo of a flagged row: an account found on a report that you haven't identified yet.",
+  "id": "d-j6",
+  "person": "jordan",
+  "issuer": "Barclays",
+  "name": "NEW on report: Barclays card opened Oct 2026",
+  "last4": "",
+  "limit": 7000,
+  "cardholder": "Jordan",
+  "opened": "2026-10-12",
+  "flag": true
+ }
+]/*@@/SEED_CARDS@@*/;
+
+const SEED_PROFILES = /*@@SEED_PROFILES@@*/{
+ "alex": {
+  "name": "Alex",
+  "score": 760,
+  "income": "",
+  "reportLoaded": true,
+  "reportNotes": "DEMO DATA: stand-in person and accounts. Build your own from your credit reports at owieguy.github.io/credit-card-tracker.",
+  "lates": 0,
+  "oldest": "2018-07-01",
+  "inquiries": [
+   {
+    "date": "2025-09-01",
+    "who": "American Express (Gold Card)",
+    "bureau": "EX"
+   },
+   {
+    "date": "2026-03-18",
+    "who": "Capital One (Venture X)",
+    "bureau": "EX, EQ, TU"
+   }
+  ]
+ },
+ "jordan": {
+  "name": "Jordan",
+  "score": 742,
+  "income": "",
+  "reportLoaded": true,
+  "reportNotes": "DEMO DATA: stand-in person and accounts. Build your own from your credit reports at owieguy.github.io/credit-card-tracker.",
+  "lates": 0,
+  "oldest": "2023-06-15",
+  "inquiries": [
+   {
+    "date": "2024-08-19",
+    "who": "Chase (Marriott Bonvoy Boundless)",
+    "bureau": "EX, TU"
+   },
+   {
+    "date": "2025-11-01",
+    "who": "American Express (Hilton Honors Surpass)",
+    "bureau": "EQ"
+   },
+   {
+    "date": "2026-05-04",
+    "who": "Citi (AAdvantage Platinum Select)",
+    "bureau": "EQ"
+   },
+   {
+    "date": "2026-10-11",
+    "who": "Barclays",
+    "bureau": "TU"
+   }
+  ]
+ }
+}/*@@/SEED_PROFILES@@*/;
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+const LS_KEY = /*@@LS_KEY@@*/'cc-tracker-demo'/*@@/LS_KEY@@*/;  // the demo uses its own storage so it never touches real saved data
+let state;
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(s && s.cards) { state = s; } }catch(e){}
+  if(!state) state = {cards: structuredClone(SEED_CARDS), profiles: structuredClone(SEED_PROFILES), cpp: {...DEFAULT_CPP}, buildId: BUILD_ID};
+  state.cpp = Object.assign({...DEFAULT_CPP}, state.cpp||{});
+  state.opts = Object.assign({dropAU:false}, state.opts||{});
+  state.offerLog ||= {};
+  state.points ??= structuredClone(SEED_POINTS);
+  migrate();
+}
+/* Build stamp: written by build_tracker.py. When it changes, merge the new report data into a saved copy, keeping your own edits. */
+const BUILD_ID = /*@@BUILD_ID@@*/'demo'/*@@/BUILD_ID@@*/;
+function migrate(){
+  if(state.buildId === BUILD_ID) return;
+  const REPORT_FIELDS = ['opened','openedSrc','limit','repBal','closed'];
+  const deleted = new Set(state.deletedIds||[]);
+  for(const seed of SEED_CARDS){
+    const cur = state.cards.find(c=>c.id===seed.id);
+    if(!cur){ if(!deleted.has(seed.id)) state.cards.push(structuredClone(seed)); continue; }
+    for(const k of REPORT_FIELDS){ if(k==='opened' && cur.openedSrc==='entered by you') continue; if(seed[k]!=null && seed[k]!=='') cur[k] = seed[k]; }
+    for(const k of ['name','last4','exp','inUse','af','intro','bonusEarned','downgradeNote','origProduct','currentProduct']){ if((cur[k]==null || cur[k]==='') && seed[k]!=null && seed[k]!=='') cur[k] = seed[k]; }
+    if(seed.closed) cur.active = 'N';
+    if(cur.flag && !seed.flag) cur.flag = false;
+  }
+  for(const [p, sp] of Object.entries(SEED_PROFILES)){
+    const a = state.profiles[p];
+    if(!a){ state.profiles[p] = structuredClone(sp); continue; }
+    Object.assign(a, {reportLoaded: sp.reportLoaded, reportNotes: sp.reportNotes, lates: sp.lates, oldest: sp.oldest || a.oldest});
+    const have = new Set((a.inquiries||[]).map(q=>q.date+'|'+issuerKey(q.who)));
+    a.inquiries = [...(a.inquiries||[]), ...sp.inquiries.filter(q=>!have.has(q.date+'|'+issuerKey(q.who)))];
+  }
+  state.buildId = BUILD_ID; save();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+let person = P1;
+try{ person = localStorage.getItem(LS_KEY+'-person') || P1; }catch(e){}
+if(person!=='both' && !PKEYS.includes(person)) person = P1;
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if(attrs) for(const [k,v] of Object.entries(attrs)){
+    if(v==null || v===false) continue;
+    if(k==='class') n.className = v; else if(k==='style') n.style.cssText = v;
+    else if(k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v===true?'':v);
+  }
+  for(const k of kids.flat()){ if(k==null||k===false) continue; n.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return n;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, ...kids){ const n = document.createElementNS(SVGNS, tag); for(const [k,v] of Object.entries(attrs||{})) if(v!=null) n.setAttribute(k,v); for(const k of kids.flat()){ if(k==null) continue; n.append(k instanceof Node?k:document.createTextNode(String(k))); } return n; }
+function issuerKey(s){
+  s = (s||'').toLowerCase();
+  if(s.includes('amer')||s.includes('amex')) return 'amex';
+  if(s.includes('chase')||s.includes('jpm')) return 'chase';
+  if(s.includes('capital')||s.includes('captial')) return 'capone';
+  if(s.includes('citi')) return 'citi';
+  if(s.includes('bank of america')||s==='boa') return 'boa';
+  if(s.includes('barclay')) return 'barclays';
+  if(s.includes('wells')) return 'wells';
+  if(s.includes('u.s. bank')||s.includes('us bank')) return 'usbank';
+  return 'other';
+}
+const issuerColor = k => `var(--s-${['chase','amex','capone','citi'].includes(k)?k:'other'})`;
+function pill(kind, text){ const icon = {good:'✓',warn:'!',bad:'✕',na:'?'}[kind]; return el('span',{class:'pill '+kind}, el('i',null,icon), text); }
+const persons = () => person==='both' ? PKEYS.slice() : [person];
+const pname = p => state.profiles[p]?.name || p;
+
+/* card queries */
+const inRules = c => c.includeInRules !== 'N' && c.role !== 'corporate';
+const cardsOf = p => state.cards.filter(c => c.person===p);
+const ruleCards = p => cardsOf(p).filter(c => inRules(c) && !(state.opts?.dropAU && c.role==='au'));
+const bonusDate = c => {
+  if(c.bonusDate) return D(c.bonusDate);
+  const o = D(c.opened); if(!o) return null;
+  return addM(o, 3);
+};
+function openedWithin(list, d, months, days){
+  const from = days!=null ? addD(d,-days) : addM(d,-months);
+  return list.filter(c => { const o = D(c.opened); return o && o>from && o<=d; });
+}
+
+/* =========================================================================
+   RULES ENGINE
+   ========================================================================= */
+function count524(p, d){
+  return openedWithin(ruleCards(p).filter(c=>c.biz!=='B'), d, 24).length;
+}
+function inquiriesWithin(p, d, months){
+  const prof = state.profiles[p]; const from = addM(d,-months);
+  return (prof.inquiries||[]).filter(i=>{ const x=D(i.date); return x && x>from && x<=d; }).length;
+}
+function newAcctsWithin(p, d, months, opts={}){
+  return openedWithin(ruleCards(p).filter(c=> (opts.includeAU || c.role==='primary') && c.biz!=='B'), d, months).length;
+}
+
+/* Issuer approval: returns {verdict:'good'|'warn'|'bad', reasons:[], clears: Date|null} */
+function issuerCheck(p, iss, d, catCard){
+  const reasons = []; let verdict = 'good'; let clears = null;
+  const bad = (msg, until) => { verdict='bad'; reasons.push(msg); if(until && (!clears || until>clears)) clears = until; };
+  const warn = (msg) => { if(verdict==='good') verdict='warn'; reasons.push(msg); };
+  const mine = ruleCards(p);
+  const prof = state.profiles[p];
+  const inq6 = inquiriesWithin(p,d,6), inq12 = inquiriesWithin(p,d,12), inq24 = inquiriesWithin(p,d,24);
+  const issuerCards = mine.filter(c=>issuerKey(c.issuer)===iss && c.role==='primary');
+
+  if(iss==='chase'){
+    const n = count524(p,d);
+    if(n>=5){
+      const opens = openedWithin(mine.filter(c=>c.biz!=='B'), d, 24).map(c=>D(c.opened)).sort((a,b)=>a-b);
+      const drop = addD(addM(opens[n-5],24),1);
+      bad(`At ${n}/24. Chase almost always declines at 5 or more new accounts in 24 months.`, drop);
+    } else if(n===4) warn(`At 4/24. You can open one more Chase card before you hit 5/24. Business cards (Ink) don't add to the count.`);
+    else reasons.push(`At ${n}/24. You're under Chase's 5/24 limit.`);
+    const c30 = openedWithin(issuerCards, d, 0, 30).length;
+    if(c30>=2) bad('Already 2 Chase cards in the last 30 days.', addD(d,30));
+    if(catCard && catCard.type==='B') reasons.push('Business application: a sole proprietorship under your SSN works. Chase may ask for a verification call.');
+    const chaseLimit = issuerCards.filter(c=>c.active!=='N').reduce((s,c)=>s+(+c.limit||0),0);
+    if(chaseLimit>=50000) warn(`$${chaseLimit.toLocaleString()} of Chase credit already open. Chase may ask you to move some of it over.`);
+  }
+  else if(iss==='amex'){
+    const c90 = openedWithin(issuerCards, d, 0, 90);
+    const c5 = openedWithin(issuerCards, d, 0, 5);
+    if(c90.length>=2){ const t = c90.map(c=>D(c.opened)).sort((a,b)=>a-b); bad('2 Amex cards opened in the last 90 days (Amex 2-in-90 limit).', addD(t[t.length-2],91)); }
+    else if(c90.length===1) reasons.push(`1 Amex card in the last 90 days (from ${fmtD(D(c90[0].opened))}). A 2nd is allowed.`);
+    if(c5.length>=1) bad('An Amex card was opened in the last 5 days.', addD(D(c5[0].opened),6));
+    const openCredit = issuerCards.filter(c=>c.active!=='N').length;
+    if(openCredit>=5) bad(`${openCredit} Amex credit cards open (limit is about 5).`);
+    else reasons.push(`${openCredit} open Amex credit card(s). The limit is about 5.`);
+    reasons.push('Amex shows a pop-up before the hard pull if you won\'t get the bonus. You can back out with no inquiry.');
+  }
+  else if(iss==='citi'){
+    const c8 = openedWithin(issuerCards, d, 0, 8), c65 = openedWithin(issuerCards, d, 0, 65);
+    if(c8.length) bad('A Citi card was opened in the last 8 days.', addD(D(c8[0].opened),9));
+    if(c65.length>=2) bad('2 Citi cards in the last 65 days.', addD(D(c65.map(c=>c.opened).sort()[0]),66));
+    if(inq6 + newAcctsWithin(p,d,6) >= 6) warn('About 6 or more inquiries in 6 months. Citi is inquiry-sensitive.');
+    else reasons.push(`${inq6} hard inquiries logged in the last 6 months. Citi gets wary at about 6.`);
+  }
+  else if(iss==='capone'){
+    const c6 = openedWithin(issuerCards.filter(c=>c.biz!=='B'), d, 6);
+    if(c6.length){ const last = c6.map(c=>D(c.opened)).sort((a,b)=>b-a)[0]; bad(`A Capital One card opened ${fmtD(last)}. Capital One usually approves only 1 card per 6 months.`, addD(addM(last,6),1)); }
+    const capPersonal = issuerCards.filter(c=>c.biz!=='B' && c.active!=='N' && !String(c.origProduct).startsWith('store')).length;
+    if(capPersonal>=2) warn(`${capPersonal} Capital One personal cards already open. They have historically capped people at about 2. Product-changing or closing an old one can help.`);
+    if(inq6>=3 || newAcctsWithin(p,d,12)>=4) warn('Capital One pulls all 3 bureaus and is very sensitive to recent inquiries and new accounts.');
+    else reasons.push('Capital One pulls all 3 bureaus. You have few recent inquiries.');
+  }
+  else if(iss==='boa'){
+    const b = issuerCards; const n2=openedWithin(b,d,2).length, n12=openedWithin(b,d,12).length, n24=openedWithin(b,d,24).length;
+    if(n2>=2||n12>=3||n24>=4) bad('Over BoA\'s 2/3/4 limit (2 cards in 2 months, 3 in 12, 4 in 24).');
+    else reasons.push('Within BoA\'s 2/3/4 limit.');
+    if(newAcctsWithin(p,d,12,{includeAU:true})>=7) bad('7+ new accounts in 12 months (BoA 7/12).');
+    reasons.push('Approval odds are better with a BoA checking/savings account.');
+  }
+  else if(iss==='barclays'){
+    const n = newAcctsWithin(p,d,24,{includeAU:true});
+    if(n>=6) bad(`${n} new accounts in 24 months. Barclays usually declines at 6 or more.`);
+    else reasons.push(`${n} new accounts in 24 months. Barclays declines at about 6.`);
+  }
+  else if(iss==='wells'){
+    reasons.push('Wells Fargo: about 1 card per 6 months, and approval is much easier with an existing Wells account.');
+    warn('Usually requires an existing Wells Fargo relationship.');
+  }
+  else if(iss==='usbank'){
+    if(newAcctsWithin(p,d,12)>=3) warn('U.S. Bank tends to decline with 3+ new accounts in 12 months.');
+    warn('U.S. Bank favors existing customers and is inquiry-sensitive.');
+  }
+  else { if(inq6>=4) warn('Several recent inquiries.'); }
+
+  // credit-profile factors
+  const sc = +prof.score || 0;
+  if(sc){
+    const prem = catCard && catCard.af>=395;
+    if(sc<640) bad(`Score ${sc} is below most rewards-card cutoffs.`);
+    else if(sc<690) warn(`Score ${sc}: mid-tier and premium cards may decline.`);
+    else if(prem && sc<720) warn(`Score ${sc}: premium cards usually want 720+.`);
+  }
+  if(prof.lates>0) warn(`${prof.lates} late payment(s) on file.`);
+  const base = verdict;
+  if(!prof.reportLoaded) { if(verdict==='good') verdict='warn'; reasons.push(`Estimated only. No credit report loaded for ${prof.name}.`); }
+  return {verdict, base: (typeof base!=='undefined'? base : verdict), reasons, clears};
+}
+
+/* Bonus eligibility for a catalog card */
+function bonusCheck(p, cat, d, opts={}){
+  const mine = ruleCards(p).filter(c=>c.role==='primary');
+  // "have or had" language: any primary account opened as this product counts (bonus earned or still in progress)
+  const got = id => mine.filter(c => c.origProduct===id && !String(c.bonusEarned||'').toUpperCase().startsWith('N/A'));
+  const holding = id => mine.filter(c => (c.origProduct===id || c.currentProduct===id) && c.active!=='N' && !c.closed);
+  const iss = cat.issuer;
+  let r = cat.r;
+  if(!r){
+    if(iss==='amex') r = {lt:[cat.id]};
+    else if(iss==='citi') r = {w:[[[cat.id],48]]};
+    else if(iss==='capone') r = {w:[[[cat.id],48]]};
+    else r = {w:[[[cat.id],24]]};
+  }
+  const blocks = []; let until = null; let lifetime = false;
+  for(const id of (r.lt||[])){
+    const g = got(id);
+    if(g.length){ lifetime = true; blocks.push(`You already earned a bonus on ${CAT_BY_ID[id]?.name||id} (${g[0].last4 ? '…'+g[0].last4 : ''}). Amex bonuses are once per lifetime, and the Delta/Hilton/Marriott families block each other.`); }
+  }
+  for(const [ids, months] of (r.w||[])){
+    for(const id of ids){
+      for(const c of got(id)){
+        const bd = bonusDate(c);
+        if(!bd){ blocks.push(`Bonus received on ${CAT_BY_ID[id]?.name||id} at an unknown date. Add the open date to check the ${months}-month rule.`); continue; }
+        const free = addM(bd, months);
+        if(free > d){ blocks.push(`${months}-month rule: last ${CAT_BY_ID[id]?.name||id} bonus about ${fmtM(bd)}, so eligible again from ${fmtM(free)}.`); if(!until||free>until) until = free; }
+      }
+    }
+  }
+  let holdingSelf = false;
+  if(!opts.ignoreHold) for(const id of new Set([...(r.hold||[]), cat.id])){
+    if(holding(id).length && !lifetime){ holdingSelf = true; blocks.push(`You currently hold this card${holding(id)[0].last4?' (…'+holding(id)[0].last4+')':''}. Issuers won't pay a bonus on a card you already have, so downgrade or close it first.`); }
+  }
+  // CSP & CSR special note
+  const notes = [];
+  if(cat.id==='chase-csp'||cat.id==='chase-csr') notes.push('Chase now uses "have or had this card" language with a pre-approval pop-up. Earlier Sapphire history can block the bonus.');
+  if(iss==='amex') notes.push('Amex shows an eligibility pop-up before any hard pull.');
+  return {ok: blocks.length===0, blocks, until, lifetime, holdingSelf, notes};
+}
+
+/* Earliest month (>= d) when issuer rules clear and the bonus timing rules allow it.
+   Ignores "you currently hold it" (the caller shows that as "after you downgrade/close"). */
+function earliestBoth(p, cat, d){
+  for(let i=0;i<=120;i++){
+    const t = i===0 ? d : addM(new Date(d.getFullYear(), d.getMonth(), 1), i);
+    const b = bonusCheck(p, cat, t, {ignoreHold:true});
+    if(b.lifetime) return null;
+    const a = issuerCheck(p, cat.issuer, t, cat);
+    if(a.verdict!=='bad' && b.ok) return t;
+  }
+  return null;
+}
+/* One-line eligibility summary for a card family: {kind, label, date, title} */
+function eligSummary(p, cat, d){
+  const b = bonusCheck(p, cat, d);
+  if(b.lifetime) return {kind:'bad', label:'Never (lifetime)', date:null, title:b.blocks.join('\n')};
+  const e = earliestBoth(p, cat, d);
+  const tail = b.holdingSelf ? ' (after downgrade/close)' : '';
+  const title = [...b.blocks, ...b.notes].join('\n');
+  if(!e) return {kind:'bad', label:'Not within 10 yrs', date:null, title};
+  if(e<=d) return b.holdingSelf ? {kind:'warn', label:'Now'+tail, date:e, title} : {kind:'good', label:'Now', date:e, title};
+  return {kind:'warn', label:fmtM(e)+tail, date:e, title};
+}
+
+/* =========================================================================
+   WALLET TAB
+   ========================================================================= */
+function rewardsFor(c){
+  if(c.rewards) return c.rewards;
+  const cat = CAT_BY_ID[c.currentProduct];
+  if(cat) return cat.earn;
+  if(c.currentProduct==='citi-costco') return '5% Costco gas, 4% other gas & EV (to $7k), 3% restaurants & travel, 2% Costco, 1% else.';
+  if(c.currentProduct==='capone-journey') return '1%–1.25% cash back.';
+  return '—';
+}
+function nextAnniversary(c){
+  const o = D(c.opened); if(!o) return null;
+  let a = new Date(o); while(a <= NOW) a = addM(a,12); return a;
+}
+/* =========================================================================
+   CARD ART: stylized CSS cards (not the issuers' real artwork)
+   [background, ink, network]  network: V = Visa, M = Mastercard, A = Amex, '' = none
+   ========================================================================= */
+const ART = {
+  'chase-csp':['linear-gradient(135deg,#0b2452,#1d4f9c 52%,#0a1f47)','#fff','V'],
+  'chase-csr':['linear-gradient(135deg,#141a24,#3b4a62 55%,#10151d)','#fff','V'],
+  'chase-csr-biz':['linear-gradient(135deg,#141a24,#3b4a62 55%,#10151d)','#fff','V'],
+  'chase-cff':['linear-gradient(135deg,#1f73c9,#63bdf0)','#fff','M'],
+  'chase-cfu':['linear-gradient(135deg,#1a62b4,#4fa9e3)','#fff','V'],
+  'chase-ink-pref':['linear-gradient(135deg,#1d2733,#45576d)','#fff','V'],
+  'chase-ink-cash':['linear-gradient(135deg,#2c7a7b,#58b3b1)','#fff','V'],
+  'chase-ink-unl':['linear-gradient(135deg,#235f9e,#5a97d1)','#fff','V'],
+  'chase-marriott-bold':['linear-gradient(135deg,#3a3e46,#6d727c)','#fff','V'],
+  'chase-marriott-boundless':['linear-gradient(135deg,#1b1a1f,#4b3f47)','#f1dcb8','V'],
+  'chase-united-explorer':['linear-gradient(135deg,#0b2a6b,#2d62c4)','#fff','V'],
+  'chase-sw-plus':['linear-gradient(135deg,#2a4fb0,#f2b632)','#fff','V'],
+  'chase-hyatt':['linear-gradient(135deg,#f3f1ec,#d9d4c7)','#3a2f1e','V'],
+  'chase-ihg-premier':['linear-gradient(135deg,#2c2c34,#5a5a68)','#fff','M'],
+  'amex-delta-blue':['linear-gradient(135deg,#7fb0e2,#bcd8f3)','#0b2a4f','A'],
+  'amex-delta-gold':['linear-gradient(135deg,#a97b30,#e7c679 52%,#9d7029)','#2b1d05','A'],
+  'amex-delta-plat':['linear-gradient(135deg,#8e959e,#dfe2e6 50%,#868d97)','#14202e','A'],
+  'amex-delta-reserve':['linear-gradient(135deg,#17202c,#3c4757)','#e9e3d4','A'],
+  'amex-plat':['linear-gradient(135deg,#8f969f,#e6e9ec 50%,#8a919a)','#1b1f24','A'],
+  'amex-gold':['linear-gradient(135deg,#b3863a,#f0d48f 50%,#ad7f35)','#2b1d05','A'],
+  'amex-hilton-surpass':['linear-gradient(135deg,#1e3b6b,#4c74b0)','#fff','A'],
+  'amex-hilton-aspire':['linear-gradient(135deg,#1b2e4a,#3d5675)','#e8dcc0','A'],
+  'amex-bevy':['linear-gradient(135deg,#3d2f2b,#7a5d4c)','#fff','A'],
+  'amex-brilliant':['linear-gradient(135deg,#1a1a1d,#3d3b40)','#e3c98f','A'],
+  'capone-venture':['linear-gradient(135deg,#25282e,#4b5059)','#fff','V'],
+  'capone-venture-x':['linear-gradient(135deg,#0b0c0e,#2b2d31)','#fff','V'],
+  'capone-ventureone':['linear-gradient(135deg,#3b5c8a,#7a9cc8)','#fff','V'],
+  'capone-journey':['linear-gradient(135deg,#1a5aa3,#4e9be0)','#fff','M'],
+  'capone-savor':['linear-gradient(135deg,#6b2b2b,#b4574a)','#fff','M'],
+  'citi-aa-plat':['linear-gradient(135deg,#97a1ac,#e0e4e9 45%,#b4bdc7)','#0b2a4f','M'],
+  'citi-aa-mileup':['linear-gradient(135deg,#2f6db5,#79a9de)','#fff','M'],
+  'citi-costco':['linear-gradient(135deg,#262a31,#596170)','#fff','V'],
+  'citi-strata-premier':['linear-gradient(135deg,#0d2747,#2f5e93)','#fff','M'],
+  'citi-double-cash':['linear-gradient(135deg,#1b4f8f,#4a8ad0)','#fff','M'],
+  'store-kohls':['linear-gradient(135deg,#0e0e0e,#3a3a3a)','#fff',''],
+};
+const ISSUER_FALLBACK = {chase:['#0b3a7a','#2a6cc4'],amex:['#1c4f8c','#5b8fcc'],capone:['#1d3b5a','#3f6b92'],citi:['#0d3466','#3f74b5'],boa:['#7a1020','#c0283c'],barclays:['#0a3d6b','#2a83c4'],wells:['#8a1414','#cf3a2a'],usbank:['#0c2074','#3a55b8'],synchrony:['#5a1a2a','#a8384f'],fnbo:['#173a5e','#3d6e9c'],other:['#3a4150','#6b7385']};
+const ISSUER_MARK = {chase:'CHASE',amex:'AMERICAN EXPRESS',capone:'Capital One',citi:'citi',boa:'Bank of America',barclays:'BARCLAYS',wells:'WELLS FARGO',usbank:'U.S. BANK',synchrony:'SYNCHRONY',fnbo:'FNBO',other:''};
+/* Real card images, downloaded Dec 7, 2026 from the issuers' own product pages into ./card_images (keep that folder next to this file). */
+const CARD_IMG = /*@@CARD_IMG@@*/{}/*@@/CARD_IMG@@*/;
+function cardArt(c, w=72, opts={}){
+  const prod = c.currentProduct || c.origProduct || c.id;
+  if(CARD_IMG[prod] && state.opts?.cardPhotos !== false){
+    const cat = CAT_BY_ID[prod];
+    const img = el('img',{class:'ccart photo'+(opts.closed?' closed':''), src:'card_images/'+CARD_IMG[prod], alt:(cat? ISSUER_NAME[cat.issuer]+' '+cat.name : c.name)+' card', loading:'lazy', decoding:'async', style:`--w:${w}px`, draggable:'false'});
+    img.addEventListener('error', ()=>img.replaceWith(cardArtCss(c, w, opts)), {once:true});
+    return img;
+  }
+  return cardArtCss(c, w, opts);
+}
+function cardArtCss(c, w=72, opts={}){
+  const prod = c.currentProduct || c.origProduct || c.id;
+  const cat = CAT_BY_ID[prod];
+  const ik = c.issuer && ISSUER_MARK[c.issuer]!=null && !CAT_BY_ID[c.id] ? c.issuer : issuerKey(c.issuer||cat?.issuer||'');
+  const ikey = cat?.issuer || ik;
+  let [bg, ink, net] = ART[prod] || [];
+  if(!bg){ const f = ISSUER_FALLBACK[ikey] || ISSUER_FALLBACK.other; bg = `linear-gradient(135deg,${f[0]},${f[1]})`; ink = '#fff'; net = ikey==='amex' ? 'A' : (prod? 'V' : ''); }
+  const name = cat ? cat.name : String(c.name||'').replace(/:.*$/,'').replace(/\s*\(.*\)$/,'');
+  const mark = ISSUER_MARK[ikey] ?? '';
+  const d = el('div',{class:'ccart'+(w<90?' tiny':'')+(opts.closed?' closed':''), style:`--w:${w}px;--ci:${ink};background:${bg}`, role:'img', 'aria-label': `${mark||'Card'} ${name} card`.trim()});
+  d.append(el('div',{class:'iss'}, mark), el('div',{class:'chip'}), el('div',{class:'ctl'}));
+  if(c.last4) d.append(el('div',{class:'l4'}, '•••• '+c.last4));
+  d.append(el('div',{class:'nm'}, name));
+  if(net==='M') d.append(el('div',{class:'net mc'})); else if(net) d.append(el('div',{class:'net'}, net==='A'?'AMEX':'VISA'));
+  return d;
+}
+function walletTiles(){
+  const t = document.getElementById('walletTiles'); t.replaceChildren();
+  const ps = persons();
+  const all = ps.flatMap(p=>cardsOf(p));
+  const open = all.filter(c=>c.active!=='N' && c.role!=='corporate');
+  const primary = open.filter(c=>c.role==='primary');
+  const tiles = [
+    ['Open cards', open.length, `${primary.length} primary · ${open.length-primary.length} authorized user`],
+  ];
+  for(const p of ps){
+    const n = count524(p, NOW);
+    const opens = openedWithin(ruleCards(p).filter(c=>c.biz!=='B'), NOW, 24).map(c=>D(c.opened)).sort((a,b)=>a-b);
+    const nextDrop = opens.length ? addM(opens[0],24) : null;
+    tiles.push([`${pname(p)}: Chase 5/24`, `${n}/24`, n>=5 ? `Over the limit. Next account drops off ${fmtM(nextDrop)}` : (nextDrop ? `Room for ${5-n} more. Next drop-off ${fmtM(nextDrop)}` : 'No recent accounts')]);
+  }
+  if(ps.length===1){
+    tiles.push(['Hard inquiries, 12 mo', inquiriesWithin(ps[0],NOW,12), state.profiles[ps[0]].reportLoaded?'from credit report':'no report loaded']);
+  }
+  const urgent = recommendations(ps).filter(r=>r.level==='bad').length;
+  tiles.push(['Act on now', urgent, urgent? 'See Recommendations' : 'Nothing urgent']);
+  const flagged = all.filter(c=>c.flag).length;
+  if(flagged) tiles.push(['Needs your input', flagged, 'rows marked ⚠ below']);
+  const title = ps.length>1 ? 'Your household wallet' : `${pname(ps[0])}'s wallet`;
+  const left = el('div',null,
+    el('div',{class:'eyebrow'}, 'Wallet · ' + NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})),
+    el('h2',null, title),
+    el('p',null, `${open.length} open cards across ${new Set(open.map(c=>issuerKey(c.issuer))).size} banks. Track bonuses, fees and your next best card in one place.`),
+    el('div',{class:'hstats'}, tiles.map(([k,v,n])=>el('div',{class:'hstat'}, el('div',{class:'k'},k), el('div',{class:'v'},v), el('div',{class:'n'},n)))));
+  // fan of the most notable open primary cards (annual-fee and newest first)
+  const fanCards = primary.slice().sort((a,b)=>(+b.af||0)-(+a.af||0) || (b.opened||'').localeCompare(a.opened||'')).slice(0,5);
+  const fan = el('div',{class:'fan','aria-hidden':'true'});
+  const W = Math.min(210, Math.max(150, (t.clientWidth||900)*0.2)), n = fanCards.length;
+  // most notable card in the center, the rest alternating outward
+  const slots = fanCards.map((c,i)=>({c, off: i===0 ? 0 : (i%2 ? -Math.ceil(i/2) : Math.ceil(i/2))})).sort((a,b)=>a.off-b.off);
+  const mid = (Math.min(...slots.map(x=>x.off)) + Math.max(...slots.map(x=>x.off)))/2;
+  slots.forEach(({c, off:o})=>{ const a = cardArt(c, W); const off = o - mid;
+    a.style.transform = `translate(-50%,-50%) translate(${off*W*0.32}px, ${Math.abs(off)*8}px) rotate(${off*7}deg)`; a.style.zIndex = 10 - Math.abs(Math.round(o)); fan.append(a); });
+  t.append(left, fan);
+}
+const WALLET_COLS = [
+  ['Card'],['Institution'],['Card (now)'],['#'],['Person'],['Active?'],['Applied / opened'],['Exp. date'],['In use?'],['Balance?'],
+  ['Cardholder'],['Card name'],['AF $','num'],['Current rewards'],['Downgrade'],['Refunded?'],['Intro reward'],['Obtained?'],['% used','num'],
+  ['Remaining rewards'],['Offer today'],['Bonus eligible again'],['Your note (avail. again)'],['']
+];
+function walletTable(){
+  const tbl = document.getElementById('walletTable'); tbl.replaceChildren();
+  const showClosed = document.getElementById('showClosed').checked;
+  tbl.append(el('thead',null, el('tr',null, WALLET_COLS.map(([h,c])=>el('th',{class:c||null},h)))));
+  const tb = el('tbody');
+  const role = document.getElementById('wRole').value, issF = document.getElementById('wIssuer').value, sortBy = document.getElementById('wSort').value;
+  const FAR = new Date(2100,0,1);
+  const enriched = persons().flatMap(p=>cardsOf(p))
+    .filter(c=> showClosed || (c.active!=='N' && c.role!=='corporate'))
+    .filter(c=> !issF || issuerKey(c.issuer)===issF)
+    .map(c=>{
+      const offerCat = CAT_BY_ID[c.origProduct] || CAT_BY_ID[c.currentProduct];
+      const es = offerCat && c.role!=='corporate' ? eligSummary(c.person, offerCat, NOW) : null;
+      if(es && c.role==='au' && es.kind==='good') es.label = 'Now, in your own name';
+      return {c, offerCat, es};
+    })
+    .filter(({c,es})=> !role || (role==='primary'&&c.role==='primary') || (role==='au'&&c.role==='au') || (role==='fee'&&+c.af>0) || (role==='eligible'&&es&&es.date&&es.date<=NOW));
+  const key = {
+    issuer: r=> issuerKey(r.c.issuer)+(r.c.opened||'9'),
+    newest: r=> -(+D(r.c.opened)||0), oldest: r=> +D(r.c.opened)||+FAR,
+    elig: r=> r.es&&r.es.date? +r.es.date : +FAR, dg: r=> { const x=D(r.c.downgradeDate); return x&&x>=NOW? +x : +FAR; },
+    af: r=> -(+r.c.af||0), role: r=> (r.c.role==='primary'?'0':r.c.role==='au'?'1':'2')+issuerKey(r.c.issuer), person: r=> r.c.person+issuerKey(r.c.issuer),
+  }[sortBy];
+  enriched.sort((a,b)=>{ const x=key(a), y=key(b); return x<y?-1:x>y?1:0; });
+  for(const {c, offerCat, es} of enriched){
+    const k = issuerKey(c.issuer);
+    let offerTxt = '—', eligNode = null;
+    if(offerCat){
+      const spendTxt = ` · $${offerCat.spend.toLocaleString()}/${offerCat.mo}mo`;
+      offerTxt = offerCat.cur==='CASH' ? offerCat.extra + spendTxt : `${num(offerCat.pts)} ${CUR_NAME[offerCat.cur]}${offerCat.extra? ' '+offerCat.extra:''}${spendTxt}`;
+    }
+    if(es){ eligNode = pill(es.kind, es.label); eligNode.title = es.title; }
+    else if(c.role!=='corporate') eligNode = el('span',{class:'small muted'},'No current public offer');
+    const dg = c.downgradeDate ? fmtD(D(c.downgradeDate)) + (c.downgradeNote? ' · '+c.downgradeNote:'') : (c.downgradeNote||'');
+    const dgDue = c.downgradeDate && D(c.downgradeDate)>NOW && D(c.downgradeDate) < addM(NOW,2);
+    const tr = el('tr',null,
+      el('td',{style:'padding-right:2px'}, cardArt(c, 76, {closed: c.active==='N'})),
+      el('td',{class:'nowrap'}, el('span',{class:'sw',style:`background:${issuerColor(k)}`}), c.issuer),
+      el('td',{style:'min-width:190px'}, c.flag? el('span',{class:'flag',title:'Needs your input'},'⚠ '):null, el('b',null,c.name), c.role==='au'? el('span',{class:'tag'},'AU'):null, c.role==='corporate'? el('span',{class:'tag'},'corp'):null, c.biz==='B'? el('span',{class:'tag'},'biz'):null),
+      el('td',{class:'nowrap'}, c.last4? '…'+c.last4 : ''),
+      el('td',null, pname(c.person)),
+      el('td',null, c.active),
+      el('td',{class:'nowrap'}, c.opened ? fmtD(D(c.opened)) : el('span',{class:'flag'},'add'), c.openedSrc && c.openedSrc!=='report' && c.opened ? el('div',{class:'small muted'}, c.openedSrc) : null),
+      el('td',{class:'nowrap'}, c.exp ? el('span',{class: D(c.exp)<NOW ? 'flag':'', title: D(c.exp)<NOW?'Date has passed. Update with your new card\'s date':''}, fmtD(D(c.exp))) : '—'),
+      el('td',null, c.inUse),
+      el('td',null, c.balance),
+      el('td',null, c.cardholder),
+      el('td',null, c.cardName),
+      el('td',{class:'num'}, c.af==null? '—' : money(c.af)),
+      el('td',{class:'small',style:'min-width:220px'}, rewardsFor(c)),
+      el('td',{class:'small',style:'min-width:140px'}, dgDue? pill('warn','Due soon') : null, ' ', dg),
+      el('td',null, c.refunded),
+      el('td',{class:'small'}, c.intro),
+      el('td',null, c.bonusEarned),
+      el('td',{class:'num'}, c.pctUsed==null? '—' : c.pctUsed+'%'),
+      el('td',{class:'small',style:'min-width:160px'}, c.remaining),
+      el('td',{class:'small',style:'min-width:170px'}, offerCat ? el('span',null, el('span',{class:'offer-name'}, offerCat.name), el('br'), offerTxt, ' · AF $'+offerCat.af+(offerCat.waived?' (1st yr $0)':'')) : '—'),
+      el('td',null, eligNode || '—'),
+      el('td',{class:'small muted'}, c.offerAgainNote),
+      el('td',null, el('button',{class:'btn sm',onclick:()=>openEditor(c.id)},'Edit'))
+    );
+    if(c.notes) tr.title = c.notes;
+    tb.append(tr);
+    if(c.flag && c.notes) tb.append(el('tr',null, el('td',{colspan:WALLET_COLS.length,class:'small',style:'color:var(--ink-2);padding-top:0'}, '⚠ '+c.notes)));
+  }
+  tbl.append(tb);
+}
+function downgradeTable(){
+  const tbl = document.getElementById('dgTable'); tbl.replaceChildren();
+  tbl.append(el('thead',null, el('tr',null, ['Person','Card','AF','Opened','Next anniversary (fee posts)','Your planned downgrade','Downgrade to','Status'].map(h=>el('th',null,h)))));
+  const tb = el('tbody');
+  const DG = {'chase-csp':'Freedom Unlimited / Flex ($0)','chase-csr':'Freedom Unlimited ($0)','capone-venture':'VentureOne ($0)','capone-venture-x':'Venture / VentureOne','citi-aa-plat':'AAdvantage MileUp ($0)','amex-delta-gold':'Delta Blue ($0)','chase-marriott-boundless':'Marriott Bold ($0)','chase-united-explorer':'United Gateway ($0)'};
+  const rows = persons().flatMap(p=>cardsOf(p)).filter(c=>c.role==='primary' && c.active!=='N' && (+c.af>0));
+  for(const c of rows){
+    const ann = nextAnniversary(c);
+    const plan = D(c.downgradeDate);
+    let st;
+    if(plan && plan<NOW) st = pill('bad','Planned date passed. Did you do it?');
+    else if(ann && ann < addM(NOW,2)) st = pill('warn','Fee posts within 2 months');
+    else st = pill('good','No action yet');
+    tb.append(el('tr',null, el('td',null,pname(c.person)), el('td',null, el('b',null,c.name),' …'+c.last4), el('td',{class:'num'},money(c.af)),
+      el('td',null, c.opened? fmtD(D(c.opened)):'?'), el('td',null, ann? fmtD(ann):'?'), el('td',null, plan? fmtD(plan):'—'),
+      el('td',{class:'small'}, DG[c.origProduct]||DG[c.currentProduct]||'Call the issuer for a no-fee version'), el('td',null,st)));
+  }
+  if(!rows.length) tb.append(el('tr',null, el('td',{colspan:8,class:'muted'},'No annual-fee cards open.')));
+  tbl.append(tb);
+}
+
+/* =========================================================================
+   TOOLTIP
+   ========================================================================= */
+const tip = document.getElementById('tip');
+function showTip(ev, nodes){ tip.replaceChildren(...nodes); tip.style.display='block'; moveTip(ev); }
+function moveTip(ev){ const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX+14, y = ev.clientY+14; if(x+w>innerWidth-8) x = ev.clientX-w-14; if(y+h>innerHeight-8) y = ev.clientY-h-14; tip.style.left = Math.max(8,x)+'px'; tip.style.top = Math.max(8,y)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+/* =========================================================================
+   TIMELINE CHART
+   ========================================================================= */
+let tlIssuer = '';
+function timelineChart(){
+  const host = document.getElementById('timelineChart'); host.replaceChildren();
+  const leg = document.getElementById('tlLegend'); leg.replaceChildren();
+  const used = new Set();
+  const allRows = persons().flatMap(p=>cardsOf(p).filter(c=>c.opened && c.role!=='corporate')).sort((a,b)=> a.person===b.person ? a.opened.localeCompare(b.opened) : a.person.localeCompare(b.person));
+  /* issuer filter chips: click one to show only that company's cards */
+  const ISS_LBL = {chase:'Chase',amex:'Amex',capone:'Capital One',citi:'Citi',other:'Other'};
+  const present = ['chase','amex','capone','citi','other'].filter(k=>allRows.some(c=>issuerKey(c.issuer)===k));
+  if(tlIssuer && !present.includes(tlIssuer)) tlIssuer = '';
+  const chips = document.getElementById('tlFilter'); chips.replaceChildren(el('span',{class:'small muted',style:'margin-right:2px'},'Show:'));
+  const chip = (k, label, n) => { const on = tlIssuer===k; return el('button',{class:'btn sm'+(on?' primary':''),'aria-pressed':String(on),onclick:()=>{ tlIssuer = k; timelineChart(); }},
+    k? el('span',{class:'sw',style:`background:${issuerColor(k)}`}):null, `${label} (${n})`); };
+  chips.append(chip('', 'All companies', allRows.length), ...present.map(k=>chip(k, ISS_LBL[k], allRows.filter(c=>issuerKey(c.issuer)===k).length)));
+  const rows = tlIssuer ? allRows.filter(c=>issuerKey(c.issuer)===tlIssuer) : allRows;
+  if(!rows.length){ host.append(el('p',{class:'muted'},'No dated accounts.')); return; }
+  const W = Math.max(host.clientWidth, 640), labelW = Math.min(300, W*0.36), rowH = 30, top = 28, bottom = 28;
+  const H = top + rows.length*rowH + bottom;
+  const d0 = new Date(2020, 0, 1);
+  const d1 = new Date(NOW.getFullYear()+5, 11, 31);
+  const x0 = labelW+8, x1 = W-16;
+  const X = d => x0 + (+d - +d0)/(+d1 - +d0)*(x1-x0);
+  const svg = sv('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Account timeline'});
+  // 24-month band
+  svg.append(sv('rect',{x:X(addM(NOW,-24)),y:top-6,width:X(NOW)-X(addM(NOW,-24)),height:rows.length*rowH+6,fill:'var(--hover)'}));
+  svg.append(sv('text',{x:X(addM(NOW,-24))+4,y:top-10,'font-size':11,fill:'var(--ink-2)'},'last 24 months'));
+  // year grid
+  for(let y=d0.getFullYear(); y<=d1.getFullYear(); y++){
+    const xx = X(new Date(y,0,1));
+    svg.append(sv('line',{x1:xx,x2:xx,y1:top-6,y2:H-bottom,stroke:'var(--grid)','stroke-width':1}));
+    if((d1.getFullYear()-d0.getFullYear())<=12 || y%2===0) svg.append(sv('text',{x:xx,y:H-bottom+16,'font-size':11,fill:'var(--ink-2)','text-anchor':'middle'},String(y)));
+  }
+  svg.append(sv('line',{x1:x0,x2:x1,y1:H-bottom,y2:H-bottom,stroke:'var(--axis)'}));
+  // today
+  svg.append(sv('line',{x1:X(NOW),x2:X(NOW),y1:top-14,y2:H-bottom,stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3'}));
+  svg.append(sv('text',{x:X(NOW),y:top-16,'font-size':11,fill:'var(--ink)','text-anchor':'middle','font-weight':600},'today'));
+  let lastP = null;
+  rows.forEach((c,i)=>{
+    const y = top + i*rowH + rowH/2;
+    const k = issuerKey(c.issuer); used.add(k);
+    if(persons().length>1 && c.person!==lastP){ svg.append(sv('text',{x:0,y:y-rowH/2+2,'font-size':10,fill:'var(--ink-2)','font-weight':600},pname(c.person).toUpperCase())); }
+    lastP = c.person;
+    const g = sv('g',{tabindex:0,style:'cursor:pointer;outline:none'});
+    g.append(sv('rect',{x:0,y:y-rowH/2,width:W,height:rowH,fill:'transparent'}));
+    const maxCh = Math.floor(labelW/7.2) - (c.role==='au'?5:0) - 7; const lbl = (c.name.length>maxCh? c.name.slice(0,maxCh-1)+'…' : c.name) + (c.last4? ' …'+c.last4:'');
+    g.append(sv('text',{x:labelW,y:y+4,'font-size':12,fill: c.active==='N'?'var(--ink-2)':'var(--ink)','text-anchor':'end'}, (c.role==='au'?'AU · ':'')+lbl));
+    const o = D(c.opened), end = c.closed ? D(c.closed) : NOW;
+    const before = o < d0;
+    const xa = X(before ? d0 : o), xb = Math.max(X(end), xa+4);
+    g.append(sv('line',{x1:xa,x2:xb,y1:y,y2:y,stroke:issuerColor(k),'stroke-width':c.role==='au'?3:6,'stroke-linecap':before?'butt':'round','stroke-opacity':c.active==='N'?0.45:1,'stroke-dasharray':c.role==='au'?'1 5':null}));
+    if(before) g.append(sv('text',{x:xa+4,y:y-6,'font-size':10,fill:'var(--ink-2)'},`◂ since ${o.getFullYear()}`));
+    else g.append(sv('circle',{cx:xa,cy:y,r:5,fill:issuerColor(k),stroke:'var(--surface)','stroke-width':2}));
+    const dg = D(c.downgradeDate);
+    if(dg){ const xd = X(dg); g.append(sv('path',{d:`M${xd} ${y-6} L${xd+6} ${y} L${xd} ${y+6} L${xd-6} ${y} Z`,fill:'var(--surface)',stroke:'var(--ink)','stroke-width':1.5})); }
+    // bonus-eligibility marker for every card with a public offer (AU rows = eligibility in your own name)
+    const cat = CAT_BY_ID[c.origProduct] || CAT_BY_ID[c.currentProduct];
+    const es = cat ? eligSummary(c.person, cat, NOW) : null;
+    const elig = es && es.date;
+    if(es){
+      if(!es.date){
+        const xl = (dg && dg>NOW && X(dg) < X(NOW)+200) ? X(dg)+12 : X(NOW)+10;
+        g.append(sv('text',{x:xl,y:y+4,'font-size':11,fill:'var(--ink-2)'}, es.label.startsWith('Never') ? '✕ lifetime, no bonus again' : '✕ '+es.label));
+      } else {
+        const future = es.date > NOW;
+        const xe = future ? X(es.date) : X(NOW)+10;
+        g.append(sv('circle',{cx:xe,cy:y,r:5,fill: (!future && es.kind==='good') ? 'var(--good)' : 'var(--surface)',stroke:'var(--good)','stroke-width':2}));
+        const txt = future ? fmtM(es.date) : 'now';
+        const flip = xe > x1 - 150;
+        g.append(sv('text',{x: flip ? xe-9 : xe+9,y:y+4,'font-size':11,fill:'var(--good-ink)','text-anchor': flip ? 'end' : 'start'}, txt + (es.label.includes('after') ? ' (after closing)' : '')));
+      }
+    }
+    g.addEventListener('pointerenter', ev=>{ g.firstChild.setAttribute('fill','var(--hover)'); showTip(ev, [
+      el('b',null, c.name), el('div',{class:'muted'}, `${c.issuer} · ${pname(c.person)}${c.role==='au'?' (authorized user)':''}`),
+      el('div',null,'Opened ', el('b',null,fmtD(o))), c.closed? el('div',null,'Closed ',el('b',null,fmtD(D(c.closed)))) : null,
+      dg? el('div',null,'Downgrade ', el('b',null,fmtD(dg))) : null,
+      es? el('div',null,'Bonus eligible: ', el('b',null, es.label)) : null,
+      c.limit? el('div',null,'Limit ', el('b',null,money(c.limit))) : null ]); });
+    g.addEventListener('pointermove', moveTip);
+    g.addEventListener('pointerleave', ()=>{ g.firstChild.setAttribute('fill','transparent'); hideTip(); });
+    g.addEventListener('focus', ev=>{ const r = g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerenter',{clientX:r.left+r.width/2,clientY:r.top})); });
+    g.addEventListener('blur', ()=>g.dispatchEvent(new PointerEvent('pointerleave')));
+    g.addEventListener('click', ()=>{ const kk = issuerKey(c.issuer); tlIssuer = tlIssuer===kk ? '' : kk; hideTip(); timelineChart(); });
+    svg.append(g);
+  });
+  host.append(el('div',{class:'scroll'}, svg));
+  const names = {chase:'Chase',amex:'American Express',capone:'Capital One',citi:'Citi',other:'Other'};
+  leg.append(el('span',null,'●  opened'), el('span',null,'◇  downgrade'), el('span',null, el('span',{style:'color:var(--good)'},'●'), '  bonus available now'), el('span',null, el('span',{style:'color:var(--good)'},'○'), '  bonus eligible again (date)'), el('span',null,'✕  lifetime ban'), el('span',null,'·····  authorized user'));
+}
+
+/* =========================================================================
+   5/24 CHART
+   ========================================================================= */
+function chart524(){
+  const host = document.getElementById('chart524'); host.replaceChildren();
+  const leg = document.getElementById('c524Legend'); leg.replaceChildren();
+  const ps = persons();
+  const start = new Date(NOW.getFullYear()-3, NOW.getMonth(), 1), end = addM(NOW, 24);
+  const months = []; for(let d=new Date(start); d<=end; d=addM(d,1)) months.push(new Date(d));
+  const series = ps.map(p=>({p, vals: months.map(m=>count524(p, m<NOW? new Date(m.getFullYear(), m.getMonth()+1, 0) : m))}));
+  const W = Math.max(host.clientWidth, 560), H = 260, l=36, r=70, t=16, b=28;
+  const yMax = Math.max(6, ...series.flatMap(s=>s.vals))+1;
+  const X = i => l + i/(months.length-1)*(W-l-r), Y = v => t + (1-v/yMax)*(H-t-b);
+  const svg = sv('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Chase 5/24 count over time'});
+  for(let v=0; v<=yMax; v++){ svg.append(sv('line',{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:v===0?'var(--axis)':'var(--grid)'})); svg.append(sv('text',{x:l-8,y:Y(v)+4,'font-size':11,fill:'var(--ink-2)','text-anchor':'end'},String(v))); }
+  svg.append(sv('line',{x1:l,x2:W-r,y1:Y(5),y2:Y(5),stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'5 4'}));
+  svg.append(sv('text',{x:W-r+6,y:Y(5)+4,'font-size':11,fill:'var(--ink-2)'},'5/24 limit'));
+  const iNow = months.findIndex(m=>m>NOW) - 1;
+  months.forEach((m,i)=>{ if(m.getMonth()===0) svg.append(sv('text',{x:X(i),y:H-b+16,'font-size':11,fill:'var(--ink-2)','text-anchor':'middle'},String(m.getFullYear()))); });
+  svg.append(sv('line',{x1:X(iNow),x2:X(iNow),y1:t,y2:H-b,stroke:'var(--ink-2)','stroke-dasharray':'3 3'}));
+  const stepPath = (vals, from, to) => { let d=''; for(let i=from;i<=to;i++){ d += (i===from?`M${X(i)} ${Y(vals[i])}`:` H${X(i)} V${Y(vals[i])}`); } return d; };
+  series.forEach((s,si)=>{
+    const col = `${pcol(s.p)}`; const off = si*1.5;
+    svg.append(sv('path',{d:stepPath(s.vals,0,iNow),fill:'none',stroke:col,'stroke-width':2,transform:`translate(0 ${-off})`}));
+    svg.append(sv('path',{d:stepPath(s.vals,iNow,months.length-1),fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':'5 4',transform:`translate(0 ${-off})`}));
+    svg.append(sv('text',{x:W-r+6,y:Y(s.vals[s.vals.length-1])+4-si*12,'font-size':12,fill:'var(--ink)'},pname(s.p)));
+    leg.append(el('span',null, el('span',{style:`display:inline-block;width:14px;height:2px;background:${col};margin-right:6px`}), pname(s.p)));
+  });
+  // crosshair
+  const cross = sv('line',{y1:t,y2:H-b,stroke:'var(--ink-2)','stroke-width':1,visibility:'hidden'});
+  svg.append(cross);
+  const hit = sv('rect',{x:l,y:t,width:W-l-r,height:H-t-b,fill:'transparent'}); svg.append(hit);
+  hit.addEventListener('pointermove', ev=>{
+    const rect = svg.getBoundingClientRect(); const px = (ev.clientX-rect.left)*(W/rect.width);
+    const i = Math.max(0, Math.min(months.length-1, Math.round((px-l)/(W-l-r)*(months.length-1))));
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('visibility','visible');
+    showTip(ev, [el('div',{class:'muted'}, fmtM(months[i]) + (i>iNow?' (projected)':'')), ...series.map(s=>el('div',{class:'row'}, el('span',{class:'key',style:`background:${pcol(s.p)}`}), el('b',null, s.vals[i]+'/24'), el('span',{class:'muted'}, pname(s.p))))]);
+  });
+  hit.addEventListener('pointerleave', ()=>{ cross.setAttribute('visibility','hidden'); hideTip(); });
+  host.append(el('div',{class:'scroll'}, svg));
+  // table view
+  const det = el('details',{style:'margin-top:8px'}, el('summary',{class:'small muted'},'Show the accounts counted as of today'));
+  const tbl = el('table');
+  tbl.append(el('thead',null, el('tr',null, ['Person','Account','Opened','Falls off 5/24'].map(h=>el('th',null,h)))));
+  const tb = el('tbody');
+  for(const p of ps) for(const c of openedWithin(ruleCards(p).filter(c=>c.biz!=='B'), NOW, 24).sort((a,b)=>a.opened.localeCompare(b.opened)))
+    tb.append(el('tr',null, el('td',null,pname(p)), el('td',null, c.name+(c.last4?' …'+c.last4:'')), el('td',null, fmtD(D(c.opened))), el('td',null, fmtD(addM(D(c.opened),24)))));
+  tbl.append(tb); det.append(el('div',{class:'scroll'},tbl)); host.append(det);
+}
+
+/* =========================================================================
+   APPROVAL ODDS TAB
+   ========================================================================= */
+function oddsTab(){
+  const body = document.getElementById('oddsBody'); body.replaceChildren();
+  const d = D(document.getElementById('oddsMonth').value+'-15') || NOW;
+  const evalD = d < NOW ? NOW : d;
+  for(const p of persons()){
+    const prof = state.profiles[p];
+    const mine = ruleCards(p);
+    const revolv = cardsOf(p).filter(c=>c.active!=='N' && +c.limit && c.role!=='corporate');
+    const util = revolv.reduce((s,c)=>s+(+c.repBal||0),0)/Math.max(1,revolv.reduce((s,c)=>s+(+c.limit||0),0))*100;
+    const oldest = prof.oldest ? D(prof.oldest) : (mine.filter(c=>c.opened).map(c=>D(c.opened)).sort((a,b)=>a-b)[0]);
+    const card = el('div',{class:'card'});
+    card.append(el('h2',null, `${prof.name}: what issuers will see${evalD>NOW? ' in '+fmtM(evalD):''}`));
+    card.append(el('p',{class:'sub'}, prof.reportNotes));
+    const tiles = el('div',{class:'tiles'});
+    const T = (k,v,n)=>tiles.append(el('div',{class:'tile'}, el('div',{class:'k'},k), el('div',{class:'v'},v), el('div',{class:'n'},n)));
+    T('Credit score', prof.score||'—', prof.score? 'entered by you':'Add it on the Data tab');
+    T('Chase 5/24', count524(p,evalD)+'/24', 'includes AU cards');
+    T('Hard inquiries', `${inquiriesWithin(p,evalD,6)} / ${inquiriesWithin(p,evalD,12)} / ${inquiriesWithin(p,evalD,24)}`, 'last 6 / 12 / 24 months');
+    T('New accounts (own)', `${newAcctsWithin(p,evalD,6)} / ${newAcctsWithin(p,evalD,12)} / ${newAcctsWithin(p,evalD,24)}`, 'last 6 / 12 / 24 months');
+    T('Utilization', isFinite(util)&&revolv.length? util.toFixed(1)+'%':'—', 'reported balances ÷ limits');
+    T('Credit history', oldest? `${Math.floor(monthsBetween(oldest,evalD)/12)}y ${monthsBetween(oldest,evalD)%12}m` : '—', `late payments: ${prof.lates||0}`);
+    card.append(tiles);
+    const tbl = el('table'); tbl.append(el('thead',null, el('tr',null, ['Issuer','Verdict','Why','Clears'].map(h=>el('th',null,h)))));
+    const tb = el('tbody');
+    for(const iss of ['chase','amex','citi','capone','boa','barclays','wells','usbank']){
+      const r = issuerCheck(p, iss, evalD, null);
+      tb.append(el('tr',null, el('td',{class:'nowrap'}, el('span',{class:'sw',style:`background:${issuerColor(iss)}`}), el('b',null, ISSUER_NAME[iss])),
+        el('td',null, pill(r.verdict, {good:'Likely',warn:'Possible',bad:'Unlikely'}[r.verdict])),
+        el('td',null, el('ul',{class:'reasons',style:'margin:0'}, r.reasons.map(x=>el('li',null,x)))),
+        el('td',{class:'nowrap'}, r.clears? fmtD(r.clears) : '—')));
+    }
+    tbl.append(tb); card.append(el('div',{class:'scroll'},tbl));
+    card.append(el('div',{class:'note'}, 'What each issuer looks at: Chase checks 5/24 and how much Chase credit you already have. Amex checks velocity (2 in 90 days), your count of Amex cards, and lifetime bonus history. Citi checks 1 card per 8 days, 2 per 65 days, and inquiry counts. Capital One pulls all 3 bureaus and weighs recent inquiries and new accounts heavily. BoA checks 2/3/4 and whether you bank with them. Barclays checks new accounts in 24 months. Every issuer also checks score, utilization, payment history, and income.'));
+    body.append(card);
+  }
+}
+
+/* =========================================================================
+   GET A NEW CARD
+   ========================================================================= */
+const valueOf = c => c.pts * (state.cpp[c.cur]||1)/100 + (c.extraVal||0);
+function evalFor(p, c, d){
+  const a = issuerCheck(p, c.issuer, d, c), b = bonusCheck(p, c, d);
+  const ok = a.verdict!=='bad' && b.ok;
+  return {p, a, b, ok, next: ok ? d : earliestBoth(p, c, d)};
+}
+function tieBreak(c, d, o, s){
+  const n = p => ruleCards(p).filter(x=>x.role==='primary' && issuerKey(x.issuer)===c.issuer && x.active!=='N').length;
+  if(n(P1)!==n(P2)) return n(P1)<n(P2) ? o : s;
+  const r = p => newAcctsWithin(p, d, 12);
+  return r(P1)<=r(P2) ? o : s;
+}
+/* Decide which person should apply for card c in month d */
+function pickWho(c, d){
+  const o = evalFor(P1, c, d), s = evalFor(P2, c, d);
+  const rank = {good:0,warn:1,bad:2};
+  const other = w => w===o ? s : o;
+  let w, why;
+  if(o.ok !== s.ok){ w = o.ok ? o : s; const x = other(w); why = `Only ${pname(w.p)} can get it with the bonus now. ${pname(x.p)}: ${(x.b.blocks[0]||x.a.reasons[0]||'blocked').replace(/\.$/,'')}.`; }
+  else if(!o.ok){ w = (o.next && (!s.next || o.next<=s.next)) ? o : s; why = w.next ? `Neither of you qualifies this month. ${pname(w.p)} qualifies sooner (${fmtM(w.next)}).` : 'Neither of you can get this bonus.'; }
+  else if(rank[o.a.base] !== rank[s.a.base]){ w = rank[o.a.base] < rank[s.a.base] ? o : s; why = `${pname(w.p)} has better approval odds. ${pname(other(w).p)}: ${other(w).a.reasons.find(r=>!r.startsWith('Estimated'))||'more flags'}`; }
+  else if(c.type==='P'){
+    const no = count524(P1,d), ns = count524(P2,d);
+    if(c.issuer==='chase' && no!==ns){ w = no<ns ? o : s; why = `Chase card: ${pname(w.p)} has more 5/24 room (${count524(w.p,d)}/24 vs ${count524(other(w).p,d)}/24).`; }
+    else if(c.issuer!=='chase' && no!==ns){ w = no>ns ? o : s; why = `Not a Chase card, so ${pname(w.p)} (${count524(w.p,d)}/24) should take it. That keeps ${pname(other(w).p)}'s 5/24 room for Chase.`; }
+    else { w = tieBreak(c, d, o, s); why = `You both qualify${c.issuer==='chase'?` and are both at ${no}/24`:''}. ${pname(w.p)} has fewer ${ISSUER_NAME[c.issuer]} cards, so spreading them out helps. Have the other refer ${pname(w.p)} for bonus points.`; }
+  } else { w = tieBreak(c, d, o, s); why = `You both qualify, and business cards don't count toward 5/24. ${pname(w.p)} has fewer ${ISSUER_NAME[c.issuer]} cards. Have the other refer them for extra points.`; }
+  if(!state.profiles[w.p]?.reportLoaded) why += ` (${pname(w.p)}'s odds are estimated.)`;
+  return {w, x: other(w), why};
+}
+const hotBadge = c => c.hot ? el('span',{class:'hot', title: c.hot.why + (c.hot.src? '\nSource: '+c.hot.src:'')}, '🔥 Hot deal'+(c.hot.ends? ' · ends '+fmtD(D(c.hot.ends)):'')) : null;
+const bonusText = c => c.cur==='CASH' ? (c.extra || money(c.pts/100)+' back') : `${num(c.pts)} ${CUR_NAME[c.cur]}${c.extra? ' '+c.extra:''}`;
+
+function offerNote(c){
+  const st = offerStats(c,'pts'); if(!st.hasHist || st.high===st.low) return null;
+  const cls = st.kind==='good' ? 'up' : st.kind==='warn' ? 'down' : 'muted';
+  const n = el('div',{class:'small',style:'margin-top:3px'}, el('span',{class:cls}, st.kind==='good'?'▲ ':st.kind==='warn'?'▼ ':'', st.label), el('span',{class:'muted'}, ` · 2 yrs: ${offerFmt(c,st.low,'pts')}–${offerFmt(c,st.high,'pts')}`));
+  n.title = 'Compared with this card\'s public offers over the last 24 months (Offer history tab).'; return n;
+}
+function newTab(){
+  const who = document.getElementById('fPerson').value;
+  const auto = who==='auto';
+  const maxAF = +document.getElementById('fAF').value;
+  const waived = document.getElementById('fWaived').checked;
+  const minPts = +document.getElementById('fMinPts').value||0;
+  const minVal = +document.getElementById('fMinVal').value||0;
+  const d0 = D(document.getElementById('fMonth').value+'-01') || NOW;
+  const d = d0 < NOW ? NOW : new Date(d0.getFullYear(), d0.getMonth(), 15);
+  const type = document.getElementById('fType').value, catF = document.getElementById('fCat').value;
+  const sort = document.getElementById('fSort').value, showInel = document.getElementById('fShowIneligible').checked;
+  const hotOnly = document.getElementById('fHot').checked;
+  const whoLabel = auto ? 'one of you' : pname(who);
+
+  const res = [];
+  for(const c of CATALOG){
+    const afEff = (waived && c.waived) ? 0 : c.af;
+    if(afEff > maxAF || c.pts < minPts) continue;
+    if(type && c.type!==type) continue;
+    if(catF && c.cat!==catF) continue;
+    if(hotOnly && !c.hot) continue;
+    const v = valueOf(c); if(v < minVal) continue;
+    let E, pick = null;
+    if(auto){ pick = pickWho(c, d); E = pick.w; } else E = evalFor(who, c, d);
+    if(!E.ok && !showInel) continue;
+    const p = E.p, n = count524(p,d), extraNotes = [];
+    if(c.issuer==='chase' && c.type==='P' && n===4) extraNotes.push(`This would put ${pname(p)} at 5/24. Open any other Chase cards first, Ink included.`);
+    if(c.issuer!=='chase' && c.type==='P' && n>=3 && n<5) extraNotes.push(`Adds 1 to ${pname(p)}'s 5/24 count (now ${n}). Consider Chase cards first.`);
+    if(c.type==='B' && c.issuer!=='capone') extraNotes.push('Business card: usually doesn\'t add to 5/24.');
+    if(c.type==='B' && c.issuer==='capone') extraNotes.push('Most Capital One business cards report to your personal credit and DO count toward 5/24 (Spark Cash Plus and Venture X Business don\'t).');
+    if(E.b.holdingSelf) extraNotes.push('You hold this card now. Downgrade or close it first.');
+    res.push({c, v, E, pick, afEff, extraNotes});
+  }
+  const rank = {good:0,warn:1,bad:2};
+  const cmp = {value:(x,y)=>y.v-x.v, pts:(x,y)=>y.c.pts-x.c.pts, af:(x,y)=>x.afEff-y.afEff||y.v-x.v, ret:(x,y)=>(y.v/y.c.spend)-(x.v/x.c.spend)}[sort];
+  res.sort((x,y)=> (x.E.ok===y.E.ok?0:(x.E.ok?-1:1)) || cmp(x,y) || rank[x.E.a.verdict]-rank[y.E.a.verdict]);
+  const okN = res.filter(r=>r.E.ok).length;
+  document.getElementById('newCount').textContent = `${okN} cards ${whoLabel} can likely get with the bonus in ${fmtM(d)}${showInel? `, plus ${res.length-okN} not available that month (earliest date shown)`:''}. 🔥 marks deals the blogs are flagging right now. Hover a verdict to see why.`;
+
+  /* ---- hot deals strip ---- */
+  const hd = document.getElementById('hotDeals'); hd.replaceChildren();
+  const hots = CATALOG.filter(c=>c.hot).sort((a,b)=> (a.hot.ends||'9').localeCompare(b.hot.ends||'9') || valueOf(b)-valueOf(a));
+  hd.append(el('h2',null,'🔥 Hot deals right now'), el('p',{class:'sub',style:'margin:0'}, `Offers the blogs are calling elevated, all-time-high, or ending soon (Dec 2026). The verdict shows whether ${auto?'either of you':pname(who)} can get it in ${fmtM(d)}.`));
+  const grid = el('div',{class:'hotgrid'});
+  for(const c of hots){
+    const ppl = auto ? PKEYS.slice() : [who];
+    const status = ppl.map(p=>{ const e = evalFor(p,c,d); const k = e.ok ? 'good' : (e.b.lifetime ? 'bad' : 'warn'); const lbl = e.ok ? 'Yes' : e.b.lifetime ? 'Never' : e.b.holdingSelf ? (e.next && e.next>d ? fmtM(e.next)+', after closing' : 'After downgrade/close') : e.next ? fmtM(e.next) : 'No';
+      const pl = pill(k, (auto? pname(p)+': ' : '')+lbl); pl.title = [...e.b.blocks, ...e.a.reasons].join('\n'); return pl; });
+    grid.append(el('div',{class:'hotitem'},
+      el('div',{style:'display:flex;gap:12px;align-items:center;margin-bottom:6px'}, cardArt(c, 96), el('div',null, el('div',{class:'t'}, c.name), el('div',{class:'small muted'}, ISSUER_NAME[c.issuer]+(c.type==='B'?' · Business':'')))),
+      el('div',{class:'small'}, bonusText(c), ` · $${c.spend.toLocaleString()}/${c.mo}mo · AF ${money(c.af)}`, c.hot.ends? el('b',null,' · ends '+fmtD(D(c.hot.ends))):null),
+      el('div',{class:'why'}, c.hot.why),
+      el('div',{style:'display:flex;gap:6px;flex-wrap:wrap'}, status),
+      el('div',{class:'small muted',style:'margin-top:4px'}, 'Source: '+c.hot.src)));
+  }
+  hd.append(grid);
+
+  /* ---- chart: top 12 eligible by net value ---- */
+  const top = res.filter(r=>r.E.ok).slice().sort((x,y)=>(y.v-y.afEff)-(x.v-x.afEff)).slice(0,12);
+  const host = document.getElementById('newChart'); host.replaceChildren();
+  document.getElementById('newChartSub').textContent = `${auto?'Best person for each card':pname(who)}, applying ${fmtM(d)}. Welcome bonus at the point values on the Data tab, minus the first-year annual fee. 🔥 = hot deal.`;
+  if(!top.length){ host.append(el('p',{class:'muted'},'No eligible cards match these filters.')); }
+  else {
+    const W = Math.max(host.clientWidth, 560), rowH = 28, labelW = Math.min(300, W*0.45), H = top.length*rowH + 24;
+    const nets = top.map(r=>r.v - r.afEff), max = Math.max(...nets, 1);
+    const X = v => labelW + 8 + Math.max(0,v)/max*(W - labelW - 90);
+    const svg = sv('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Top cards by net first-year value'});
+    svg.append(sv('line',{x1:labelW+8,x2:labelW+8,y1:0,y2:H-20,stroke:'var(--axis)'}));
+    top.forEach((r,i)=>{
+      const y = i*rowH + 4, net = nets[i];
+      const g = sv('g',{tabindex:0,style:'outline:none'});
+      g.append(sv('rect',{x:0,y:y-2,width:W,height:rowH,fill:'transparent'}));
+      const iss = r.c.issuer==='amex' ? 'Amex' : ISSUER_NAME[r.c.issuer];
+      g.append(sv('text',{x:labelW,y:y+rowH/2+2,'font-size':12,fill:'var(--ink)','text-anchor':'end','font-weight':r.c.hot?600:400}, `${r.c.hot?'🔥 ':''}${iss} ${r.c.name}${auto?' · '+pname(r.E.p):''}`));
+      const w = Math.max(2, X(net)-(labelW+8));
+      g.append(sv('path',{d:roundedBar(labelW+8, y+rowH/2-7, w, 14, 4), fill:issuerColor(r.c.issuer)}));
+      g.append(sv('text',{x:labelW+8+w+6,y:y+rowH/2+2,'font-size':12,fill:'var(--ink)','font-weight':600}, money(net)));
+      g.addEventListener('pointerenter', ev=>{ g.firstChild.setAttribute('fill','var(--hover)'); showTip(ev,[el('b',null, money(net)+' net'), el('div',null, r.c.name+(r.c.hot?' 🔥':'')), el('div',{class:'muted'}, `${num(r.c.pts)} ${CUR_NAME[r.c.cur]} ≈ ${money(r.v)} · AF ${money(r.afEff)} yr 1`), el('div',{class:'muted'}, `Spend $${r.c.spend.toLocaleString()} in ${r.c.mo} months`), auto? el('div',null,'Apply: ',el('b',null,pname(r.E.p))):null]); });
+      g.addEventListener('pointermove', moveTip);
+      g.addEventListener('pointerleave', ()=>{ g.firstChild.setAttribute('fill','transparent'); hideTip(); });
+      svg.append(g);
+    });
+    host.append(el('div',{class:'scroll'},svg));
+  }
+
+  /* ---- table ---- */
+  const tbl = document.getElementById('newTable'); tbl.replaceChildren();
+  const heads = ['Card', ...(auto?['Who should apply']:[]), 'Type','Welcome bonus','Spend','AF','Est. value','Approval odds','Bonus eligible?','Earning','Notes'];
+  tbl.append(el('thead',null, el('tr',null, heads.map(h=>el('th',{class:(h==='AF'||h==='Est. value')?'num':null},h)))));
+  const tb = el('tbody');
+  for(const r of res){
+    const c = r.c, E = r.E;
+    const oddsPill = pill(E.a.verdict, {good:'Likely',warn:'Possible',bad:'Unlikely'}[E.a.verdict]); oddsPill.title = E.a.reasons.join('\n');
+    let bonusNode;
+    if(E.b.ok) bonusNode = pill('good','Yes');
+    else if(E.b.lifetime) bonusNode = pill('bad','No (lifetime)');
+    else bonusNode = pill('warn', E.b.holdingSelf && !E.b.until ? 'After downgrade/close' : E.b.until ? 'From '+fmtM(E.b.until) : 'No');
+    bonusNode.title = [...E.b.blocks, ...E.b.notes].join('\n');
+    const whoCell = auto ? el('td',{style:'min-width:190px'},
+      el('span',{class:'pill',style:`border-color:${pcol(E.p)}`}, el('span',{class:'sw',style:`background:${pcol(E.p)};margin:0`}), pname(E.p)),
+      el('div',{class:'small muted',style:'margin-top:4px'}, r.pick.why),
+      el('div',{class:'small',style:'margin-top:2px'}, `${pname(r.pick.x.p)}: `, r.pick.x.ok ? 'also eligible' : (r.pick.x.b.lifetime ? 'never (lifetime)' : r.pick.x.next ? 'from '+fmtM(r.pick.x.next) : 'not eligible'))) : null;
+    tb.append(el('tr',{class: c.hot ? 'hotrow' : null, style: E.ok? null : 'opacity:.72'},
+      el('td',{style:'min-width:300px'}, el('div',{class:'cardcell'}, cardArt(c, 76), el('div',{class:'meta'}, el('b',null,c.name), hotBadge(c), el('div',{class:'small muted'}, ISSUER_NAME[c.issuer]+' · '+({airline:'Airline',hotel:'Hotel',bank:'Bank points',cash:'Cash back'})[c.cat]), c.hot? el('div',{class:'small',style:'color:var(--hot-ink)'}, c.hot.why) : null))),
+      whoCell,
+      el('td',null, c.type==='B'?'Business':'Personal'),
+      el('td',{style:'min-width:150px'}, bonusText(c), offerNote(c)),
+      el('td',{class:'nowrap'}, `$${c.spend.toLocaleString()} / ${c.mo} mo`),
+      el('td',{class:'num'}, money(c.af), c.waived? el('div',{class:'small muted'},'$0 first yr'):null),
+      el('td',{class:'num'}, money(r.v)),
+      el('td',null, oddsPill, el('ul',{class:'reasons'}, E.a.reasons.slice(0,2).map(x=>el('li',null,x)))),
+      el('td',null, bonusNode, !E.ok ? el('div',{class:'small',style:'margin-top:4px'}, E.next ? ['Earliest: ', el('b',null,fmtM(E.next)), E.b.holdingSelf?' (after downgrade/close)':''] : (E.b.lifetime?'Lifetime rule':'No date within 10 years')) : null, E.b.blocks.length? el('ul',{class:'reasons'}, E.b.blocks.slice(0,2).map(x=>el('li',null,x))):null),
+      el('td',{class:'small',style:'min-width:220px'}, c.earn),
+      el('td',{class:'small',style:'min-width:200px'}, el('ul',{class:'reasons',style:'margin:0'}, [...r.extraNotes, ...E.b.notes].map(x=>el('li',null,x))))
+    ));
+  }
+  if(!res.length) tb.append(el('tr',null, el('td',{colspan:heads.length,class:'muted'},'Nothing matches. Try loosening the filters.')));
+  tbl.append(tb);
+}
+function roundedBar(x,y,w,h,r){ r = Math.min(r, w/2, h/2); return `M${x} ${y} H${x+w-r} Q${x+w} ${y} ${x+w} ${y+r} V${y+h-r} Q${x+w} ${y+h} ${x+w-r} ${y+h} H${x} Z`; }
+
+/* =========================================================================
+   OFFER HISTORY
+   ========================================================================= */
+/* Your logged offers dated SNAP or later replace the built-in current offer everywhere. */
+function applyOfferLog(){
+  state.offerLog ||= {};
+  for(const c of CATALOG){
+    if(!c.base) c.base = {pts:c.pts, extra:c.extra, extraVal:c.extraVal||0};
+    const u = (state.offerLog[c.id]||[]).filter(e=>e.date>=SNAP && e.date<=ym(NOW)).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+    if(u){ c.pts = u.pts; c.extra = u.note||''; c.extraVal = u.extraVal||0; c.userOffer = u; }
+    else { c.pts = c.base.pts; c.extra = c.base.extra; c.extraVal = c.base.extraVal; c.userOffer = null; }
+  }
+}
+function offerEntries(c){
+  const L = [];
+  for(const [m,p,note,xv] of (OFFER_HISTORY[c.id]||[])) L.push({m, pts:p, note:note||'', xv:xv||0, src:'Built-in (approx.)'});
+  const user = state.offerLog[c.id]||[];
+  if(!user.some(e=>e.date===SNAP)) L.push({m:SNAP, pts:c.base.pts, note:c.base.extra, xv:c.base.extraVal, src:'Dec 2026 blog roundups'});
+  user.forEach((e,i)=>L.push({m:e.date, pts:e.pts, note:e.note||'', xv:e.extraVal||0, src:e.src||'You', user:true, idx:i}));
+  return L.sort((a,b)=>a.m.localeCompare(b.m) || (a.user?1:0)-(b.user?1:0));
+}
+function offerSeries(c){ const out = []; for(const e of offerEntries(c)){ if(out.length && out.at(-1).m===e.m) out[out.length-1] = e; else out.push(e); } return out; }
+const offerVal = (c, e, mode) => mode==='val' ? e.pts*(state.cpp[c.cur]||1)/100 + (e.xv||0) : e.pts;
+const kfmt = n => n>=1000 ? (Math.round(n/100)/10).toString().replace(/\.0$/,'')+'k' : String(Math.round(n));
+const offerFmt = (c, v, mode) => (mode==='val' || c.cur==='CASH') ? money(mode==='val' ? v : v/100) : kfmt(v);
+function offerStats(c, mode='pts'){
+  const s = offerSeries(c);
+  const endD = new Date(NOW.getFullYear(), NOW.getMonth(), 1);
+  const months = []; let i = -1;
+  for(let x = addM(endD,-24); x <= endD; x = addM(x,1)){ const k = ym(x); while(i+1<s.length && s[i+1].m<=k) i++; months.push({m:k, d:new Date(x), e: i>=0 ? s[i] : null}); }
+  const known = months.filter(v=>v.e).map(v=>offerVal(c, v.e, mode));
+  const curE = months.at(-1).e, cur = curE ? offerVal(c, curE, mode) : null;
+  const low = Math.min(...known), high = Math.max(...known);
+  const sorted = known.slice().sort((a,b)=>a-b), typ = sorted[Math.floor(sorted.length/2)];
+  let changes = 0; months.forEach((v,i)=>{ if(i && v.e && months[i-1].e && offerVal(c,v.e,mode)!==offerVal(c,months[i-1].e,mode)) changes++; });
+  const hasHist = s.length > 1;
+  let kind, label;
+  if(!hasHist){ kind='na'; label='No history yet'; }
+  else if(high===low){ kind='na'; label='Steady'; }
+  else if(cur>=high){ kind='good'; label='Best in 2 yrs'; }
+  else if(cur>typ){ kind='good'; label='Above typical'; }
+  else if(cur===typ){ kind='na'; label='Typical'; }
+  else { kind='warn'; label='Below typical'; }
+  return {s, months, cur, curE, low, high, typ, changes, hasHist, kind, label};
+}
+function sparkline(c, st, mode, w=132, h=30){
+  const svg = sv('svg',{class:'spark',width:w,height:h,viewBox:`0 0 ${w} ${h}`,'aria-hidden':'true'});
+  const pts = st.months; const n = pts.length; const top = Math.max(st.high,1);
+  const X = i => 2 + i/(n-1)*(w-8), Y = v => h-3 - v/top*(h-8);
+  let d = '', prev = null;
+  pts.forEach((p,i)=>{ if(!p.e){ prev=null; return; } const y = Y(offerVal(c,p.e,mode)); d += prev==null ? `M${X(i)} ${y}` : ` H${X(i)} V${y}`; prev = y; });
+  if(d) d += ` H${X(n-1)}`;
+  svg.append(sv('line',{x1:2,x2:w-6,y1:h-3,y2:h-3,stroke:'var(--grid)'}));
+  svg.append(sv('path',{d,fill:'none',stroke:issuerColor(c.issuer),'stroke-width':2,'stroke-linejoin':'round'}));
+  if(st.cur!=null) svg.append(sv('circle',{cx:X(n-1),cy:Y(st.cur),r:3,fill:issuerColor(c.issuer),stroke:'var(--surface)','stroke-width':1.5}));
+  return svg;
+}
+let histSel = 'amex-delta-gold';
+function historyChart(c, mode){
+  const st = offerStats(c, mode), host = document.getElementById('hChart'); host.replaceChildren();
+  const W = Math.max(host.clientWidth, 560), H = 260, m = {l:56, r:84, t:16, b:28};
+  const n = st.months.length, X = i => m.l + i/(n-1)*(W-m.l-m.r);
+  const raw = Math.max(st.high,1)*1.15, step = Math.pow(10, Math.floor(Math.log10(raw))) * ([1,2,2.5,5,10].find(k=>k*Math.pow(10,Math.floor(Math.log10(raw)))*4>=raw)||10);
+  const yMax = Math.ceil(raw/step)*step, Y = v => H-m.b - v/yMax*(H-m.t-m.b);
+  const svg = sv('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${c.name} welcome offer, last 24 months`});
+  for(let v=0; v<=yMax+1e-9; v+=step){ svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke: v===0?'var(--axis)':'var(--grid)'})); svg.append(sv('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-2)'}, offerFmt(c,v,mode))); }
+  st.months.forEach((p,i)=>{ if(p.d.getMonth()%3===0){ svg.append(sv('text',{x:X(i),y:H-8,'text-anchor':'middle','font-size':11,fill:'var(--ink-2)'}, p.d.toLocaleDateString('en-US',{month:'short'})+(p.d.getMonth()===0?" '"+String(p.d.getFullYear()).slice(2):''))); } });
+  const col = issuerColor(c.issuer);
+  if(st.hasHist && st.high!==st.low){
+    svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(st.typ),y2:Y(st.typ),stroke:'var(--ink-2)','stroke-dasharray':'4 4'}));
+    svg.append(sv('text',{x:W-m.r+6,y:Y(st.typ)+4,'font-size':11,fill:'var(--ink-2)'}, 'typical '+offerFmt(c,st.typ,mode)));
+  }
+  let d = '', prev = null;
+  st.months.forEach((p,i)=>{ if(!p.e){ prev=null; return; } const y = Y(offerVal(c,p.e,mode)); d += prev==null ? `M${X(i)} ${y}` : ` H${X(i)} V${y}`; prev = y; });
+  svg.append(sv('path',{d,fill:'none',stroke:col,'stroke-width':2,'stroke-linejoin':'round'}));
+  st.months.forEach((p,i)=>{ if(p.e && (p.e.m===p.m || (i===0))) svg.append(sv('circle',{cx:X(i),cy:Y(offerVal(c,p.e,mode)),r:4,fill:col,stroke:'var(--surface)','stroke-width':2})); });
+  if(st.cur!=null){ const ty = Y(st.cur), clash = Math.abs(ty-Y(st.typ))<14 && st.high!==st.low; svg.append(sv('text',{x:W-m.r+6,y:clash? ty-8 : ty+4,'font-size':12,'font-weight':650,fill:'var(--ink)'}, 'now '+offerFmt(c,st.cur,mode))); }
+  const cross = sv('line',{y1:m.t,y2:H-m.b,stroke:'var(--axis)',visibility:'hidden'});
+  const dot = sv('circle',{r:5,fill:col,stroke:'var(--surface)','stroke-width':2,visibility:'hidden'});
+  const hit = sv('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'});
+  svg.append(cross, dot, hit);
+  hit.addEventListener('pointermove', ev=>{
+    const r = svg.getBoundingClientRect(); const i = Math.max(0, Math.min(n-1, Math.round((ev.clientX - r.left - m.l)/(W-m.l-m.r)*(n-1))));
+    const p = st.months[i]; cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('visibility','visible');
+    if(!p.e){ dot.setAttribute('visibility','hidden'); showTip(ev,[el('b',null,fmtM(p.d)), el('div',{class:'muted'},'No offer data for this month')]); return; }
+    const v = offerVal(c,p.e,mode); dot.setAttribute('cx',X(i)); dot.setAttribute('cy',Y(v)); dot.setAttribute('visibility','visible');
+    showTip(ev,[el('b',null,fmtM(p.d)), el('div',null, mode==='val' ? `${money(v)} est. (${kfmt(p.e.pts)} ${CUR_NAME[c.cur]})` : (c.cur==='CASH'? money(v/100) : `${num(v)} ${CUR_NAME[c.cur]}`)), p.e.note? el('div',null,p.e.note):null,
+      el('div',{class:'muted'}, (p.e.m===p.m ? 'Offer changed this month · ' : `Since ${fmtM(D(p.e.m+'-01'))} · `) + p.e.src)]);
+  });
+  hit.addEventListener('pointerleave', ()=>{ cross.setAttribute('visibility','hidden'); dot.setAttribute('visibility','hidden'); hideTip(); });
+  host.append(el('div',{class:'scroll'},svg));
+  return st;
+}
+function historyTab(){
+  const iss = document.getElementById('hIssuer');
+  if(iss.options.length===1) for(const k of [...new Set(CATALOG.map(c=>c.issuer))]) iss.append(el('option',{value:k},ISSUER_NAME[k]));
+  const fI = iss.value, fC = document.getElementById('hCat').value, fS = document.getElementById('hShow').value;
+  const mode = document.getElementById('hMode').value, only = document.getElementById('hOnlyHist').checked;
+  const rows = CATALOG.map(c=>({c, st:offerStats(c,mode)})).filter(r=>(!fI||r.c.issuer===fI) && (!fC||r.c.cat===fC) && (!fS||r.st.kind===fS) && (!only||r.st.hasHist));
+  const rank = {good:0,na:1,warn:2};
+  rows.sort((a,b)=> rank[a.st.kind]-rank[b.st.kind] || (b.st.hasHist-a.st.hasHist) || (b.st.cur/(b.st.typ||1))-(a.st.cur/(a.st.typ||1)) || a.c.name.localeCompare(b.c.name));
+  // card picker
+  const sel = document.getElementById('hCard');
+  if(!CAT_BY_ID[histSel]) histSel = CATALOG[0].id;
+  sel.replaceChildren(...Object.entries(ISSUER_NAME).map(([ik,iname])=>{ const list = CATALOG.filter(x=>x.issuer===ik); return list.length ? el('optgroup',{label:iname}, list.map(x=>el('option',{value:x.id}, x.name + (OFFER_HISTORY[x.id]||state.offerLog[x.id]?.length ? '' : ' (no history)')))) : null; }));
+  sel.value = histSel;
+  const c = CAT_BY_ID[histSel];
+  document.getElementById('hTitle').textContent = `${ISSUER_NAME[c.issuer]} ${c.name}`;
+  const st = historyChart(c, mode);
+  const sub = document.getElementById('hSub'); sub.replaceChildren();
+  sub.append(pill(st.kind, st.label), ' ');
+  if(st.hasHist && st.high!==st.low) sub.append(`Now ${offerFmt(c,st.cur,mode)} · 2-yr range ${offerFmt(c,st.low,mode)}–${offerFmt(c,st.high,mode)} · typical ${offerFmt(c,st.typ,mode)} · ${st.changes} change${st.changes===1?'':'s'} in 24 months. `,
+    st.kind==='warn' ? 'This offer has been higher. Unless you need the card now, waiting for an increase is usually worth it.' : st.kind==='good' ? 'This is a good time to apply if you were planning to get this card.' : '');
+  else if(!st.hasHist) sub.append('Only the current offer is on file. Log offers as you see them to build a history.');
+  else sub.append(`Steady at ${offerFmt(c,st.cur,mode)} for the last 24 months.`);
+  // entries
+  const et = document.getElementById('hEntries'); et.replaceChildren();
+  et.append(el('thead',null, el('tr',null, ['From','Offer','Note','Source',''].map(h=>el('th',null,h)))));
+  const eb = el('tbody');
+  for(const e of offerEntries(c).reverse()) eb.append(el('tr',null,
+    el('td',{class:'nowrap'}, fmtM(D(e.m+'-01'))), el('td',{class:'nowrap'}, c.cur==='CASH' ? money(e.pts/100) : num(e.pts)+' '+CUR_NAME[c.cur]),
+    el('td',{class:'small'}, e.note||''), el('td',{class:'small muted'}, e.src),
+    el('td',null, e.user ? el('button',{class:'btn sm',onclick:()=>{ state.offerLog[c.id].splice(e.idx,1); if(!state.offerLog[c.id].length) delete state.offerLog[c.id]; save(); renderAll(); }},'Remove') : null)));
+  et.append(eb);
+  const fd = document.getElementById('hfDate'); if(!fd.value) fd.value = ym(NOW);
+  // summary table
+  document.getElementById('hCount').textContent = `${rows.length} cards. Sorted so the offers that are above their usual level come first. Click a row to chart it. Range and typical cover the last 24 months; "typical" is the offer that was in place for the middle month (the median).`;
+  const t = document.getElementById('hTable'); t.replaceChildren();
+  t.append(el('thead',null, el('tr',null, ['Card','Last 24 months','Now','2-yr low','Typical','2-yr high','Status','Changes'].map((h,i)=>el('th',{class:i>=2&&i<=5||i===7?'num':null},h)))));
+  const tb = el('tbody');
+  for(const {c:x, st:s} of rows){
+    const f = v => s.hasHist ? offerFmt(x,v,mode) : '—';
+    tb.append(el('tr',{class:'clickrow'+(x.id===histSel?' sel':''), onclick:()=>{ histSel = x.id; renderAll(); document.getElementById('hTitle').scrollIntoView({behavior:'smooth',block:'center'}); }},
+      el('td',{style:'min-width:200px'}, el('span',{class:'sw',style:`background:${issuerColor(x.issuer)}`}), el('b',null,x.name), x.hot? hotBadge(x):null, el('div',{class:'small muted'}, ISSUER_NAME[x.issuer] + (x.type==='B'?' · Business':''))),
+      el('td',null, sparkline(x, s, mode)),
+      el('td',{class:'num'}, el('b',null, offerFmt(x,s.cur,mode))),
+      el('td',{class:'num'}, f(s.low)), el('td',{class:'num'}, f(s.typ)), el('td',{class:'num'}, f(s.high)),
+      el('td',null, pill(s.kind, s.label)),
+      el('td',{class:'num'}, s.hasHist ? s.changes : '—')));
+  }
+  if(!rows.length) tb.append(el('tr',null, el('td',{colspan:8,class:'muted'},'No cards match these filters.')));
+  t.append(tb);
+}
+document.getElementById('hfAdd').addEventListener('click', ()=>{
+  const date = document.getElementById('hfDate').value, pts = +document.getElementById('hfPts').value;
+  if(!date || !pts){ alert('Enter a month and the bonus amount.'); return; }
+  (state.offerLog[histSel] ||= []).push({date, pts, extraVal: +document.getElementById('hfXv').value||0, note: document.getElementById('hfNote').value.trim(), src: document.getElementById('hfSrc').value.trim() || 'You'});
+  for(const id of ['hfPts','hfXv','hfNote','hfSrc']) document.getElementById(id).value = '';
+  save(); renderAll();
+});
+document.getElementById('hCard').addEventListener('change', ev=>{ histSel = ev.target.value; renderAll(); });
+document.getElementById('histFilters').addEventListener('input', renderAll);
+
+/* =========================================================================
+   POINTS WALLET
+   ========================================================================= */
+const SEED_POINTS = /*@@SEED_POINTS@@*/[
+ {
+  "id": "pt-d1",
+  "person": "alex",
+  "cur": "UR",
+  "bal": 85000,
+  "cardId": "d-a1",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ },
+ {
+  "id": "pt-d2",
+  "person": "alex",
+  "cur": "MR",
+  "bal": 61500,
+  "cardId": "d-a3",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ },
+ {
+  "id": "pt-d3",
+  "person": "alex",
+  "cur": "C1",
+  "bal": 92300,
+  "cardId": "d-a4",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ },
+ {
+  "id": "pt-d4",
+  "person": "jordan",
+  "cur": "HH",
+  "bal": 214000,
+  "cardId": "d-j2",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ },
+ {
+  "id": "pt-d5",
+  "person": "jordan",
+  "cur": "DL",
+  "bal": 45200,
+  "cardId": "",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ },
+ {
+  "id": "pt-d6",
+  "person": "jordan",
+  "cur": "AA",
+  "bal": 70000,
+  "cardId": "",
+  "updated": "2026-11-30",
+  "note": "Demo balance."
+ }
+]/*@@/SEED_POINTS@@*/;
+const progName = k => k==='CASH' ? 'Cash back ($)' : k==='CREDIT' ? 'Travel credit ($)' : (CUR_NAME[k]||k);
+const isDollar = k => k==='CASH' || k==='CREDIT';
+const ptValue = pt => isDollar(pt.cur) ? (+pt.bal||0) : (+pt.bal||0)*(state.cpp[pt.cur]||1)/100;
+const ptFmt = pt => isDollar(pt.cur) ? money(pt.bal) : num(pt.bal);
+const BANK_CUR = ['UR','MR','C1','TY','BOA','WF','USB'];
+const PROG_INFO = {
+  UR:{exp:'No expiry while a UR card is open',pool:`Free transfer to one household member (${PEOPLE.map(p=>p.name).join(' ↔ ')})`,xfer:'Hyatt, United, Southwest, Air Canada, BA, Air France/KLM, Marriott, IHG'},
+  MR:{exp:'No expiry while an MR card is open',pool:'Can\'t be moved to another person\'s MR account',xfer:'Delta, Hilton (1:2), Marriott, BA, Air Canada, ANA, Air France/KLM'},
+  C1:{exp:'No expiry while the account is open',pool:'Free transfer to any Capital One cardholder',xfer:'Air Canada, BA, Air France/KLM, Turkish, Avianca, Wyndham, Choice'},
+  TY:{exp:'No expiry while a TY card is open',pool:'Share with another Citi member (up to 100k/yr)',xfer:'American (1:1), Turkish, Air France/KLM, Virgin'},
+  DL:{exp:'Never expire',pool:'No free pooling'}, UA:{exp:'Never expire',pool:'No free pooling'}, WN:{exp:'Never expire',pool:'No free pooling'},
+  AA:{exp:'Expire after 24 months with no activity',pool:'No free pooling (paid transfers only)'},
+  AS:{exp:'Expire after 24 months with no activity',pool:'Free transfer to another member'},
+  MB:{exp:'Expire after 24 months with no activity',pool:'Combine up to 100k/yr with one other member',xfer:'Many airlines at 3:1'},
+  HH:{exp:'Expire after 24 months with no activity',pool:'Free pooling with up to 10 people'},
+  HY:{exp:'Expire after 24 months with no activity',pool:'Free transfer to another member'},
+  IHG:{exp:'Expire after 12 months with no activity (non-elite)',pool:'Free transfer to another member'},
+  AV:{exp:'Expire after 36 months with no activity',pool:'Free Household Account pooling'},
+  CASH:{exp:'Lost if the card is closed with the cash still in it',pool:'—'},
+  CREDIT:{exp:'Check the credit\'s end date',pool:'—'},
+};
+const EARN_CUR = id => ({'chase-cff':'UR','chase-cfu':'UR','chase-ink-cash':'UR','chase-ink-unl':'UR'})[id] || CAT_BY_ID[id]?.cur;
+const earners = (p, cur) => cardsOf(p).filter(c=>c.role==='primary' && c.active!=='N' && c.currentProduct && EARN_CUR(c.currentProduct)===cur);
+const cardLabel = c => `${c.name.replace(/:.*$/,'')}${c.last4?' …'+c.last4:''}`;
+function pointsTab(){
+  state.points ||= [];
+  const ps = persons(), list = state.points.filter(x=>ps.includes(x.person));
+  const tot = list.reduce((a,x)=>a+ptValue(x),0), bank = list.filter(x=>BANK_CUR.includes(x.cur)).reduce((a,x)=>a+ptValue(x),0);
+  const dollars = list.filter(x=>isDollar(x.cur)).reduce((a,x)=>a+ptValue(x),0), loyal = tot - bank - dollars;
+  const stale = list.filter(x=>!x.updated || D(x.updated) < addM(NOW,-3)).length;
+  const T = (k,v,n)=>el('div',{class:'tile'}, el('div',{class:'k'},k), el('div',{class:'v'},v), el('div',{class:'n'},n));
+  document.getElementById('ptTiles').replaceChildren(
+    T('Total estimated value', money(tot), `${list.length} balance${list.length===1?'':'s'}, ${ps.map(pname).join(' + ')}`),
+    T('Bank points', money(bank), 'Chase UR, Amex MR, Capital One, Citi (most flexible)'),
+    T('Airline & hotel', money(loyal), 'Stays in the loyalty account if you close the card'),
+    T('Credits & cash', money(dollars), stale ? `${stale} balance${stale===1?'':'s'} not updated in 3+ months` : 'All balances updated recently'));
+
+  /* ---- chart: value by program, one segment per person ---- */
+  const progs = [...new Set(list.map(x=>x.cur))].map(cur=>{ const by = {}; for(const p of ps) by[p] = list.filter(x=>x.cur===cur && x.person===p); const v = Object.fromEntries(ps.map(p=>[p, by[p].reduce((a,x)=>a+ptValue(x),0)])); return {cur, by, v, total: Object.values(v).reduce((a,b)=>a+b,0)}; }).sort((a,b)=>b.total-a.total);
+  const host = document.getElementById('ptChart'); host.replaceChildren();
+  document.getElementById('ptChartSub').textContent = `What each balance is worth at the Data tab's point values. ${ps.length>1?'Each bar is split by person.':''}`;
+  const lg = document.getElementById('ptLegend'); lg.replaceChildren(...(ps.length>1 ? ps.map(p=>el('span',null, el('span',{class:'sw',style:`background:${pcol(p)}`}), pname(p))) : []));
+  if(!progs.length) host.append(el('p',{class:'muted'},'No balances yet. Add one below.'));
+  else {
+    const W = Math.max(host.clientWidth, 520), rowH = 30, labelW = Math.min(200, W*0.32), H = progs.length*rowH + 6;
+    const max = Math.max(...progs.map(r=>r.total), 1), X = v => v/max*(W-labelW-100);
+    const svg = sv('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Points value by program'});
+    svg.append(sv('line',{x1:labelW+8,x2:labelW+8,y1:0,y2:H,stroke:'var(--axis)'}));
+    progs.forEach((r,i)=>{
+      const y = i*rowH + 3, g = sv('g'); g.append(sv('rect',{x:0,y,width:W,height:rowH,fill:'transparent'}));
+      g.append(sv('text',{x:labelW,y:y+rowH/2+4,'text-anchor':'end','font-size':12,fill:'var(--ink)'}, progName(r.cur)));
+      let x = labelW+8; const segs = ps.filter(p=>r.v[p]>0);
+      segs.forEach((p,j)=>{ const w = Math.max(2, X(r.v[p]) - (j<segs.length-1?2:0)); const last = j===segs.length-1;
+        g.append(sv('path',{d: last ? roundedBar(x, y+rowH/2-7, w, 14, 4) : `M${x} ${y+rowH/2-7} h${w} v14 h${-w} Z`, fill:`${pcol(p)}`})); x += w + 2; });
+      g.append(sv('text',{x:x+4,y:y+rowH/2+4,'font-size':12,'font-weight':600,fill:'var(--ink)'}, money(r.total)));
+      g.addEventListener('pointerenter', ev=>{ g.firstChild.setAttribute('fill','var(--hover)'); showTip(ev, [el('b',null, progName(r.cur)+' · '+money(r.total)), ...ps.filter(p=>r.by[p].length).map(p=>el('div',{class:'row'}, el('span',{class:'sw',style:`background:${pcol(p)}`}), `${pname(p)}: ${r.by[p].map(ptFmt).join(' + ')} ≈ ${money(r.v[p])}`)), !isDollar(r.cur)? el('div',{class:'muted'}, `${state.cpp[r.cur]||1}¢ per point`):null]); });
+      g.addEventListener('pointermove', moveTip); g.addEventListener('pointerleave', ()=>{ g.firstChild.setAttribute('fill','transparent'); hideTip(); });
+      svg.append(g);
+    });
+    host.append(el('div',{class:'scroll'},svg));
+  }
+
+  /* ---- table ---- */
+  const t = document.getElementById('ptTable'); t.replaceChildren();
+  t.append(el('thead',null, el('tr',null, ['Program','Person','Balance','Est. value','Held in','Cards that earn it','Expires?','Sharing','Updated','Note',''].map((h,i)=>el('th',{class:(i===2||i===3)?'num':null},h)))));
+  const tb = el('tbody');
+  for(const x of list.slice().sort((a,b)=>ptValue(b)-ptValue(a))){
+    const info = PROG_INFO[x.cur]||{}, held = state.cards.find(c=>c.id===x.cardId);
+    const heldTxt = BANK_CUR.includes(x.cur)||isDollar(x.cur) ? (held? cardLabel(held) : 'Card account') : `${progName(x.cur).replace(/ (pts|miles)$/,'')} loyalty account`;
+    const earn = earners(x.person, x.cur);
+    const bal = el('input',{type:'number',min:0,step:isDollar(x.cur)?1:100,value:x.bal??'',style:'width:110px;text-align:right'});
+    bal.addEventListener('change',()=>{ x.bal = +bal.value||0; x.updated = ymd(NOW); x.flag = false; save(); renderAll(); });
+    const note = el('input',{value:x.note||'',style:'width:200px'}); note.addEventListener('change',()=>{ x.note = note.value; save(); });
+    const upd = D(x.updated), old = !upd || upd < addM(NOW,-3);
+    tb.append(el('tr',null,
+      el('td',{style:'min-width:150px'}, el('b',null, progName(x.cur)), x.flag? el('div',{class:'small flag'},'Confirm this balance'):null, info.xfer? el('div',{class:'small muted'},'Transfers to: '+info.xfer):null),
+      el('td',null, el('span',{class:'pill',style:`border-color:${pcol(x.person)}`}, el('span',{class:'sw',style:`background:${pcol(x.person)};margin:0`}), pname(x.person))),
+      el('td',{class:'num'}, bal),
+      el('td',{class:'num'}, el('b',null, money(ptValue(x)))),
+      el('td',{class:'small',style:'min-width:190px'}, held && (BANK_CUR.includes(x.cur)||isDollar(x.cur)) ? el('div',{style:'display:flex;gap:8px;align-items:center'}, cardArt(held, 56), heldTxt) : heldTxt),
+      el('td',{class:'small',style:'min-width:160px'}, isDollar(x.cur) ? el('span',{class:'muted'},'—') : earn.length ? earn.map(cardLabel).join(', ') : el('span',{class:'muted'},'None open')),
+      el('td',{class:'small',style:'min-width:150px'}, info.exp||'—'),
+      el('td',{class:'small',style:'min-width:160px'}, info.pool||'—'),
+      el('td',{class:'small nowrap'}, upd? fmtD(upd):'—', old? el('div',{class:'muted'},'Check it'):null),
+      el('td',null, note),
+      el('td',null, el('button',{class:'btn sm',onclick:()=>{ if(confirm(`Remove ${pname(x.person)}'s ${progName(x.cur)} balance?`)){ state.points = state.points.filter(y=>y!==x); save(); renderAll(); } }},'Remove'))));
+  }
+  if(!list.length) tb.append(el('tr',null, el('td',{colspan:11,class:'muted'},'No balances yet.')));
+  t.append(tb);
+
+  /* ---- programs your cards earn but with no balance entered ---- */
+  const miss = el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;align-items:center'});
+  for(const p of ps){
+    const curs = [...new Set(cardsOf(p).filter(c=>c.role==='primary' && c.active!=='N').map(c=>EARN_CUR(c.currentProduct)).filter(k=>k && k!=='CASH'))];
+    for(const cur of curs.filter(k=>!state.points.some(x=>x.person===p && x.cur===k)))
+      miss.append(el('button',{class:'btn sm',onclick:()=>{ document.getElementById('pfPerson').value = p; fillPtForm(); document.getElementById('pfCur').value = cur; document.getElementById('pfBal').focus(); }}, `+ ${pname(p)}: ${progName(cur)}`));
+  }
+  const mh = document.getElementById('ptMissing'); mh.replaceChildren();
+  if(miss.childNodes.length) mh.append(el('span',{class:'small muted',style:'margin-right:6px'},'Your cards earn these, but no balance is entered:'), miss);
+  if(!document.getElementById('pfCur').options.length) fillPtForm();
+}
+function fillPtForm(){
+  const p = document.getElementById('pfPerson').value;
+  const cs = document.getElementById('pfCur'); const keep = cs.value;
+  cs.replaceChildren(...[...Object.keys(CUR_NAME).filter(k=>k!=='CASH'),'CASH','CREDIT'].map(k=>el('option',{value:k}, progName(k)))); if(keep) cs.value = keep;
+  document.getElementById('pfCard').replaceChildren(el('option',{value:''},'Loyalty account / not a card'), ...cardsOf(p).filter(c=>c.role==='primary' && c.active!=='N').map(c=>el('option',{value:c.id}, cardLabel(c))));
+}
+document.getElementById('pfPerson').addEventListener('change', fillPtForm);
+document.getElementById('pfAdd').addEventListener('click', ()=>{
+  const bal = +document.getElementById('pfBal').value; if(!bal){ alert('Enter a balance.'); return; }
+  state.points.push({id:'pt-'+Date.now(), person:document.getElementById('pfPerson').value, cur:document.getElementById('pfCur').value, bal, cardId:document.getElementById('pfCard').value, updated:ymd(NOW), note:document.getElementById('pfNote').value.trim()});
+  document.getElementById('pfBal').value = ''; document.getElementById('pfNote').value = '';
+  save(); renderAll();
+});
+
+/* =========================================================================
+   RECOMMENDATIONS
+   level: 'bad' = act now, 'warn' = soon, 'good' = opportunity, 'na' = tip
+   ========================================================================= */
+const DG_PATH = {'chase-csp':'Freedom Unlimited or Freedom Flex ($0)','chase-csr':'Freedom Unlimited ($0)','capone-venture':'VentureOne ($0)','capone-venture-x':'Venture or VentureOne','citi-aa-plat':'AAdvantage MileUp ($0)','amex-delta-gold':'Delta Blue ($0)','chase-marriott-boundless':'Marriott Bold ($0)','chase-united-explorer':'United Gateway ($0)','chase-hyatt':'(no $0 version, so cancel)','chase-ihg-premier':'IHG Traveler ($0)'};
+function recommendations(ps){
+  const out = [];
+  const add = (p, level, cat, title, detail, date) => out.push({p, level, cat, title, detail, date});
+  for(const p of ps){
+    const mine = cardsOf(p), prof = state.profiles[p], nm = pname(p);
+    const n524 = count524(p, NOW);
+
+    // ---- Authorized-user cleanup ----
+    const recentAU = mine.filter(c=>c.role==='au' && c.opened && D(c.opened) > addM(NOW,-24) && inRules(c));
+    if(recentAU.length && n524>=3){
+      const after = n524 - recentAU.length;
+      add(p, n524>=4 ? 'warn':'good', 'Remove authorized user',
+        `Remove ${nm} as an authorized user on ${recentAU.map(c=>c.name.replace(/:.*$/,'')+' …'+c.last4).join(' and ')}`,
+        `Each of these counts toward Chase 5/24. Removing them takes ${nm} from ${n524}/24 to about ${after}/24, which opens ${Math.min(5,5-after)} Chase slot(s) instead of ${Math.max(0,5-n524)}. The primary keeps the account, and you can be added back after the Chase approvals. The account usually drops off your report in 1–2 statement cycles. If it lingers, ask the bureaus to delete it. Use the "What if I remove my authorized-user cards?" toggle to preview.`);
+    }
+    for(const c of mine.filter(c=>c.role==='au' && c.active!=='N' && c.opened && D(c.opened) <= addM(NOW,-24) && monthsBetween(D(c.opened),NOW)>60))
+      add(p,'na','Keep', `Keep ${nm}'s authorized-user spot on ${c.name.replace(/:.*$/,'')} …${c.last4}`, `Opened ${fmtM(D(c.opened))}. It's outside the 5/24 window, so it costs nothing there, and as your oldest account it carries your credit-history length. Removing it would lower your average age of accounts.`);
+
+    // ---- Recent hard pulls with no matching card ----
+    for(const q of prof.inquiries||[]){
+      const qd = D(q.date), k = issuerKey(q.who);
+      if(!qd || qd < addM(NOW,-3) || ['other'].includes(k)) continue;
+      if(mine.some(c=>issuerKey(c.issuer)===k && c.opened && Math.abs(D(c.opened)-qd) < 15*864e5)) continue;
+      add(p,'bad','Add card', `${q.who.replace(/ \(.*$/,'')} pulled ${nm}'s credit on ${fmtD(qd)}. Add the card if it was approved`,
+        `No ${ISSUER_NAME[k]||k} card in the tracker opened around then${q.bureau? ' (seen on '+q.bureau+')':''}. If it was approved, click Add card so the rule checks count it. A new personal card would put ${nm} at ${n524+1}/24${k==='chase'?', and Chase cards opened in the last 30 days can block another Chase approval':''}. If it was denied, or was a business card, edit or remove this inquiry on the Data tab.`, qd);
+    }
+
+    // ---- Annual fees: downgrade / cancel ----
+    for(const c of mine.filter(c=>c.role==='primary' && c.active!=='N' && +c.af>0)){
+      const ann = nextAnniversary(c), plan = D(c.downgradeDate);
+      const path = DG_PATH[c.origProduct] || DG_PATH[c.currentProduct];
+      const cancel = path && path.includes('cancel');
+      if(plan && plan < NOW) add(p,'bad','Downgrade', `Confirm you downgraded ${c.name} …${c.last4}`, `Your planned downgrade date (${fmtD(plan)}) has passed and the card still shows a ${money(c.af)} fee. If you did it, edit the row. If not, call now. Fees are usually refunded within 30 days of posting.`, plan);
+      else if(ann && ann < addM(NOW,2)) add(p,'bad', cancel?'Cancel':'Downgrade', `${cancel?'Cancel':'Downgrade'} ${c.name} …${c.last4} before ${fmtD(addD(ann,30))}`, `The ${money(c.af)} fee posts around ${fmtD(ann)}. ${cancel? 'There is no $0 version.' : 'Product-change it to '+path+'.'} Do it within 30 days of the fee posting to get it refunded. Wait until any bonus has posted, and avoid closing within 12 months of opening.`, ann);
+      else if(c.inUse==='N') add(p,'warn','Downgrade', `${c.name} …${c.last4}: you're paying ${money(c.af)}/yr for a card you don't use`, `${path? 'Downgrade to '+path : 'Downgrade or cancel'} before the next fee posts on ${fmtD(ann)}${plan? ' (your plan: '+fmtD(plan)+')':''}. A downgrade keeps the account's age and credit line.`, ann);
+      else add(p,'na','Annual fee', `Decide on ${c.name} …${c.last4} before ${fmtD(ann)}`, `${money(c.af)} fee. Keep it only if the perks and earning beat the fee. Otherwise ${path? 'downgrade to '+path : 'ask for a retention offer or downgrade'}. ${plan? 'Planned downgrade: '+fmtD(plan)+'.':''}`, ann);
+    }
+
+    // ---- Don't cancel, keep active ----
+    for(const c of mine.filter(c=>c.role==='primary' && c.active!=='N' && !(+c.af>0) && c.inUse==='N')){
+      add(p,'na','Keep active', `Use ${c.name} …${c.last4} once every few months`, `It's a $0-fee card you don't use. Keep it open, since closing it lowers your total credit line and, over time, your account age. Put one small charge on it every 3–6 months so ${c.issuer} doesn't close it for inactivity.`);
+    }
+    const oldestOwn = mine.filter(c=>c.role==='primary' && c.opened && c.active!=='N').sort((a,b)=>a.opened.localeCompare(b.opened))[0];
+    if(oldestOwn) add(p,'na','Keep', `Never cancel ${oldestOwn.name} …${oldestOwn.last4}`, `Your oldest card in your own name (${fmtM(D(oldestOwn.opened))}). ${+oldestOwn.af>0 ? 'If the fee isn\'t worth it, downgrade it instead of closing.' : 'It has no fee, so keep it open.'}`);
+
+    // ---- Capital One cap ----
+    const cap = mine.filter(c=>c.role==='primary' && issuerKey(c.issuer)==='capone' && c.active!=='N' && c.biz!=='B' && !String(c.origProduct).startsWith('store'));
+    if(cap.length>=2) add(p,'na','Capital One', `${nm} has ${cap.length} Capital One personal cards`, `Capital One has historically capped people at about 2. If you want a Venture X or a Savor later, consider closing or merging the weaker one first. Don't pick your oldest card in your own name. Their business cards aren't limited this way.`);
+
+    // ---- Bonuses in progress / unused rewards ----
+    for(const c of mine.filter(c=>c.role==='primary' && c.active!=='N' && !String(c.bonusEarned||'').toUpperCase().startsWith('Y') && !/n\/?a/i.test(c.bonusEarned||'') && CAT_BY_ID[c.origProduct] && c.opened)){
+      const cat = CAT_BY_ID[c.origProduct], dl = addM(D(c.opened), cat.mo);
+      add(p, dl<NOW?'bad':'warn','Bonus', dl<NOW? `Check whether the ${c.name} …${c.last4} bonus posted` : `Hit $${cat.spend.toLocaleString()} on ${c.name} by ${fmtD(dl)}`,
+        dl<NOW? `The spend window (${cat.mo} months from ${fmtD(D(c.opened))}${c.openedSrc&&c.openedSrc!=='report'?', and that open date is estimated':''}) has likely ended, and the log doesn't show the bonus as obtained. Check the account and update "Reward obtained."` : `Bonus: ${bonusText(cat)}. Put normal spending on this card until you hit the minimum.`, dl);
+    }
+    for(const c of mine.filter(c=>c.remaining && c.active!=='N'))
+      add(p,'warn','Use rewards', `Use the remaining rewards on ${c.name} …${c.last4}`, `${c.remaining}. Redeem or transfer these before you downgrade or close the card. Points can be lost when the account closes, and Chase UR only stays put if you move it to another UR card first.`);
+
+    // ---- Housekeeping ----
+    const expired = mine.filter(c=>c.exp && D(c.exp)<NOW && c.active!=='N' && c.role!=='corporate');
+    if(expired.length) add(p,'na','Update', `Update expiration dates on ${expired.length} of ${nm}'s cards`, `${expired.map(c=>c.name.replace(/:.*$/,'')+' …'+c.last4+' ('+fmtD(D(c.exp))+')').join(', ')}. These dates have passed, so you probably have replacement cards. Update the dates, and the last 4 if they changed.`);
+    for(const c of mine.filter(c=>c.flag)) add(p,'bad','Needs info', `Fill in: ${c.name}${c.last4?' …'+c.last4:''}`, c.notes);
+    for(const c of mine.filter(c=>c.role!=='corporate' && !c.opened)) add(p,'warn','Needs info', `Add the open date for ${c.name} …${c.last4}`, 'Without it, bonus-timing and 5/24 checks for this card are guesses. It\'s on the credit report as "Date Opened."');
+    if(!prof.reportLoaded) add(p,'warn','Needs info', `Pull ${nm}'s credit reports`, 'Free weekly at annualcreditreport.com. Add the inquiries and score on the Data tab, and the open dates on each card, to make the approval predictions real.');
+    if(!prof.score) add(p,'na','Needs info', `Add ${nm}'s credit score`, 'Most card apps and banks show a free FICO or VantageScore. Enter it on the Data tab.');
+
+    // ---- Next moves ----
+    const d = NOW;
+    const elig = CATALOG.filter(c=>{ const e = evalFor(p,c,d); return e.ok && e.a.verdict!=='bad'; });
+    if(n524<5){
+      const bestChase = elig.filter(c=>c.issuer==='chase' && c.type==='P').sort((a,b)=>valueOf(b)-valueOf(a))[0];
+      const bestInk = elig.filter(c=>c.issuer==='chase' && c.type==='B').sort((a,b)=>valueOf(b)-valueOf(a))[0];
+      add(p,'good','Next card', `${nm} is at ${n524}/24, so get Chase cards before other banks`,
+        `Chase is the only issuer with a hard 5/24 cap, and every non-Chase personal card uses up a slot. ${bestChase? 'Top personal Chase pick: '+bestChase.name+' ('+bonusText(bestChase)+'). ':''}${bestInk? 'Chase business cards like the '+bestInk.name+' ('+bonusText(bestInk)+') need you under 5/24 but don\'t add to it, so get those first.':''}`);
+    }
+    for(const c of elig.filter(c=>c.hot && c.hot.ends && D(c.hot.ends) < addM(NOW,2)))
+      add(p,'good','Hot deal', `${c.name}: ${c.hot.why.split('.')[0]}, ends ${fmtD(D(c.hot.ends))}`, `${nm} is eligible: ${bonusText(c)} after $${c.spend.toLocaleString()} in ${c.mo} months, AF ${money(c.af)}. Source: ${c.hot.src}.`, D(c.hot.ends));
+  }
+  const order = {bad:0,warn:1,good:2,na:3};
+  return out.sort((a,b)=> order[a.level]-order[b.level] || ((a.date||new Date(2100,0))-(b.date||new Date(2100,0))));
+}
+function recsTab(){
+  const host = document.getElementById('recsBody'); host.replaceChildren();
+  const recs = recommendations(persons());
+  const lvlF = document.getElementById('rLevel').value;
+  const shown = recs.filter(r=>!lvlF || r.level===lvlF);
+  const label = {bad:'Act now',warn:'Soon',good:'Opportunity',na:'Tip'};
+  const counts = Object.fromEntries(Object.keys(label).map(k=>[k, recs.filter(r=>r.level===k).length]));
+  const tiles = el('div',{class:'tiles'});
+  for(const k of ['bad','warn','good','na']) tiles.append(el('div',{class:'tile'}, el('div',{class:'k'}, pill(k,label[k])), el('div',{class:'v'}, counts[k]), el('div',{class:'n'}, {bad:'deadlines or missing info',warn:'within a couple of months',good:'cards and deals to go after',na:'good habits'}[k])));
+  host.append(tiles);
+  const card = el('div',{class:'card'});
+  const tbl = el('table');
+  tbl.append(el('thead',null, el('tr',null, ['Priority', ...(persons().length>1?['Person']:[]), 'Type','Recommendation','By'].map(h=>el('th',null,h)))));
+  const tb = el('tbody');
+  for(const r of shown) tb.append(el('tr',null,
+    el('td',null, pill(r.level, label[r.level])),
+    persons().length>1 ? el('td',null, pname(r.p)) : null,
+    el('td',{class:'small muted nowrap'}, r.cat),
+    el('td',null, el('b',null, r.title), el('div',{class:'small muted',style:'margin-top:2px;max-width:820px'}, r.detail)),
+    el('td',{class:'nowrap small'}, r.date? fmtD(r.date) : '')));
+  if(!shown.length) tb.append(el('tr',null, el('td',{colspan:5,class:'muted'},'Nothing here.')));
+  tbl.append(tb); card.append(el('div',{class:'scroll'},tbl)); host.append(card);
+}
+/* =========================================================================
+   DATA TAB
+   ========================================================================= */
+function dataTab(){
+  const host = document.getElementById('profiles'); host.replaceChildren();
+  for(const p of PKEYS){
+    const prof = state.profiles[p];
+    const card = el('div',{class:'card'});
+    card.append(el('h2',null, prof.name+'\'s credit profile'));
+    card.append(el('p',{class:'sub'}, prof.reportNotes));
+    const f = el('div',{class:'filters',style:'margin-bottom:8px'});
+    const inp = (label, key, type='text', w='120px') => { const i = el('input',{type, value: prof[key]??'', style:`width:${w}`}); i.addEventListener('change',()=>{ prof[key] = type==='number'? (i.value===''?'':+i.value) : i.value; save(); renderAll(); }); return el('label',null,label,i); };
+    f.append(inp('Credit score (FICO 8, est.)','score','number'), inp('Late payments','lates','number','90px'), inp('Oldest account (YYYY-MM-DD)','oldest','text','140px'));
+    const rl = el('input',{type:'checkbox'}); rl.checked = !!prof.reportLoaded; rl.addEventListener('change',()=>{prof.reportLoaded = rl.checked; save(); renderAll();});
+    f.append(el('label',{class:'chk'}, rl, 'Credit report reviewed'));
+    card.append(f);
+    card.append(el('div',{class:'small muted',style:'margin:8px 0 4px'},'Hard inquiries (credit-card and loan applications)'));
+    const t = el('table'); t.append(el('thead',null, el('tr',null, ['Date','Lender','Bureau(s)',''].map(h=>el('th',null,h)))));
+    const tb = el('tbody');
+    (prof.inquiries||[]).forEach((q,i)=> tb.append(el('tr',null, el('td',null,fmtD(D(q.date))), el('td',null,q.who), el('td',null,q.bureau||''), el('td',null, el('button',{class:'btn sm',onclick:()=>{prof.inquiries.splice(i,1); save(); renderAll();}},'Remove')))));
+    t.append(tb); card.append(t);
+    const qd = el('input',{type:'date'}), qw = el('input',{placeholder:'Lender'}), qb = el('input',{placeholder:'EX, EQ, TU',style:'width:100px'});
+    card.append(el('div',{class:'filters',style:'margin-top:8px'}, qd, qw, qb, el('button',{class:'btn sm',onclick:()=>{ if(!qd.value) return; (prof.inquiries ||= []).push({date:qd.value, who:qw.value, bureau:qb.value}); save(); renderAll(); }},'+ Add inquiry')));
+    host.append(card);
+  }
+  const ct = document.getElementById('cppTable'); ct.replaceChildren();
+  ct.append(el('thead',null, el('tr',null, el('th',null,'Currency'), el('th',null,'¢ per point'), el('th',null,'Currency'), el('th',null,'¢ per point'))));
+  const tb = el('tbody'); const keys = Object.keys(DEFAULT_CPP);
+  for(let i=0;i<keys.length;i+=2){
+    const tr = el('tr');
+    for(const k of keys.slice(i,i+2)){
+      const inp = el('input',{type:'number',step:'0.05',min:'0',value:state.cpp[k],style:'width:80px'});
+      inp.addEventListener('change',()=>{ state.cpp[k] = +inp.value||0; save(); });
+      tr.append(el('td',null,CUR_NAME[k]), el('td',null,inp));
+    }
+    tb.append(tr);
+  }
+  ct.append(tb);
+}
+
+/* =========================================================================
+   EDITOR
+   ========================================================================= */
+const FIELDS = [
+  ['person','Person','select',PEOPLE.map(p=>[p.key,p.name])],
+  ['role','Role','select',[['primary','Primary cardholder'],['au','Authorized user'],['corporate','Corporate / not on report']]],
+  ['issuer','Institution'],['name','Card name (current product)'],['last4','Last 4 (#)'],
+  ['origProduct','Bonus earned on (sets offer and eligibility rules)','product'],
+  ['currentProduct','Current product (sets earning shown)','product'],
+  ['biz','Personal / business','select',[['P','Personal'],['B','Business']]],
+  ['opened','Date applied / opened','date'],['closed','Date closed','date'],
+  ['active','Active? (Y/N)'],['exp','Exp. date','date'],['inUse','In use? (Y/N)'],['balance','Balance?'],
+  ['repBal','Reported balance $','number'],['limit','Credit limit $','number'],
+  ['cardholder','Cardholder'],['cardName','Card name (name on card)'],
+  ['af','Annual fee $','number'],['downgradeDate','Downgrade date','date'],['downgradeNote','Downgrade note'],['refunded','Refunded?'],
+  ['intro','Introductory reward'],['bonusEarned','Reward obtained? (Y/N)'],['bonusDate','Date bonus posted (optional)','date'],['pctUsed','% used','number'],
+  ['offerAgainNote','Offer available again (your note)'],['remaining','Remaining rewards'],
+  ['includeInRules','Count in rule checks? (Y/N)'],
+  ['rewards','Current rewards (leave blank to use the catalog)','textarea'],['notes','Notes','textarea'],
+];
+let editingId = null;
+const dlg = document.getElementById('dlg');
+function openEditor(id){
+  editingId = id;
+  const c = id ? state.cards.find(x=>x.id===id) : {person: person==='both'?P1:person, role:'primary', active:'Y', biz:'P', opened: ymd(NOW)};
+  document.getElementById('dlgTitle').textContent = id ? `Edit: ${c.name||''}` : 'Add a card';
+  document.getElementById('dlgDelete').style.display = id ? '' : 'none';
+  const body = document.getElementById('dlgBody'); body.replaceChildren();
+  for(const [k,label,type,opts] of FIELDS){
+    let input;
+    if(type==='select'){ input = el('select',{name:k}, opts.map(([v,t])=>el('option',{value:v},t))); input.value = c[k]??opts[0][0]; }
+    else if(type==='product'){ input = el('select',{name:k}, el('option',{value:''},'— none / other —'),
+        ...Object.entries(ISSUER_NAME).map(([ik,iname])=>{ const list = CATALOG.filter(x=>x.issuer===ik); return list.length? el('optgroup',{label:iname}, list.map(x=>el('option',{value:x.id}, x.name))) : null; }),
+        el('optgroup',{label:'Other'}, el('option',{value:'citi-costco'},'Citi Costco Anywhere'), el('option',{value:'capone-journey'},'Capital One Journey'), el('option',{value:'store-kohls'},'Kohl\'s (store)')));
+      input.value = c[k]||''; }
+    else if(type==='textarea'){ input = el('textarea',{name:k,rows:3}); input.value = c[k]||''; }
+    else { input = el('input',{name:k,type:type||'text'}); input.value = c[k]??''; }
+    body.append(el('label',{class: type==='textarea'?'wide':null}, label, input));
+  }
+  dlg.showModal();
+}
+document.getElementById('dlgForm').addEventListener('submit', ev=>{
+  if(ev.submitter?.value!=='save') return;
+  const data = Object.fromEntries(new FormData(ev.target).entries());
+  for(const k of ['repBal','limit','af','pctUsed']) data[k] = data[k]===''? null : +data[k];
+  if(editingId){ const c = state.cards.find(x=>x.id===editingId); const before = c.opened; Object.assign(c, data); if(data.opened && data.opened!==before) c.openedSrc = 'entered by you'; c.flag = false; }
+  else { data.id = 'u-'+Date.now(); data.openedSrc = 'entered by you'; state.cards.push(data); }
+  save(); renderAll();
+});
+document.getElementById('dlgDelete').addEventListener('click', ()=>{
+  const c = state.cards.find(x=>x.id===editingId);
+  if(c && confirm(`Delete ${c.name} …${c.last4}?`)){ (state.deletedIds ||= []).push(c.id); state.cards = state.cards.filter(x=>x.id!==editingId); save(); dlg.close(); renderAll(); }
+});
+
+/* =========================================================================
+   IMPORT / EXPORT
+   ========================================================================= */
+function download(name, text, type){ const a = el('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name}); document.body.append(a); a.click(); a.remove(); }
+document.getElementById('exportJson').onclick = ()=> download(`card-tracker-${ymd(NOW)}.json`, JSON.stringify(state,null,2), 'application/json');
+document.getElementById('importJsonBtn').onclick = ()=> document.getElementById('importJson').click();
+document.getElementById('importJson').onchange = async ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  try{ const s = JSON.parse(await f.text()); if(!s.cards) throw 0; state = s; state.offerLog ||= {}; state.points ??= []; migrate(); state.cpp = Object.assign({...DEFAULT_CPP}, s.cpp||{}); save(); renderAll(); alert('Imported.'); } catch(e){ alert('That file isn\'t a Card Tracker backup.'); }
+  ev.target.value='';
+};
+document.getElementById('exportCsv').onclick = ()=>{
+  const head = ['Institution','Subname','#','Active? (Y/N)','Exp. Date','In Use? (Y/N)','Balance?','Cardholder','Card Name?','AMF? (Y/N)','AMF $$','Downgrade? (mm/dd/yy)','Refunded?','Introductory Reward','Reward obtained? (Y/N)','% Used?','Offer Available Again? (mm/yy)','Remaining Rewards','Person','Role','Date Opened','Current Rewards','Notes'];
+  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const rows = state.cards.map(c=>[c.issuer,c.name,c.last4?'…'+c.last4:'',c.active,c.exp,c.inUse,c.balance,c.cardholder,c.cardName,(+c.af>0?'Y':'N'),c.af??'',c.downgradeDate||c.downgradeNote,c.refunded,c.intro,c.bonusEarned,c.pctUsed==null?'':c.pctUsed+'%',c.offerAgainNote,c.remaining,pname(c.person),c.role,c.opened,rewardsFor(c),c.notes]);
+  download(`card-log-${ymd(NOW)}.csv`, [head,...rows].map(r=>r.map(q).join(',')).join('\n'), 'text/csv');
+};
+document.getElementById('resetData').onclick = ()=>{ if(confirm('Replace all of your edits with the built-in data? Export a backup first if you want to keep them.')){ try{localStorage.removeItem(LS_KEY);}catch(e){} state=null; load(); renderAll(); } };
+
+/* =========================================================================
+   WIRING
+   ========================================================================= */
+let tab = 'wallet';
+function renderAll(){
+  applyOfferLog();
+  document.querySelectorAll('.dropAU').forEach(cb=>cb.checked = !!state.opts.dropAU);
+  document.querySelectorAll('#personSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.p===person)));
+  if(tab==='wallet'){ walletTiles(); walletTable(); downgradeTable(); }
+  if(tab==='timeline'){ timelineChart(); chart524(); }
+  if(tab==='odds') oddsTab();
+  if(tab==='recs') recsTab();
+  if(tab==='new') newTab();
+  if(tab==='data') dataTab();
+  if(tab==='history') historyTab();
+  if(tab==='points') pointsTab();
+}
+document.getElementById('tabs').addEventListener('click', ev=>{
+  const b = ev.target.closest('button'); if(!b) return; tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected', String(x===b)));
+  document.querySelectorAll('main > section').forEach(s=>s.hidden = s.id!=='tab-'+tab);
+  document.getElementById('personSeg').style.visibility = (tab==='new'||tab==='data'||tab==='history') ? 'hidden' : 'visible';
+  renderAll();
+});
+document.getElementById('personSeg').addEventListener('click', ev=>{
+  const b = ev.target.closest('button'); if(!b) return; person = b.dataset.p;
+  try{ localStorage.setItem(LS_KEY+'-person', person); }catch(e){}
+  if(person!=='both') document.getElementById('fPerson').value = person;
+  renderAll();
+});
+document.getElementById('walletFilters').addEventListener('input', renderAll);
+document.getElementById('rLevel').addEventListener('change', renderAll);
+document.querySelectorAll('.dropAU').forEach(cb=>cb.addEventListener('change',()=>{ state.opts.dropAU = cb.checked; save(); renderAll(); }));
+document.getElementById('addCardBtn').addEventListener('click', ()=>openEditor(null));
+document.getElementById('oddsMonth').value = ym(NOW);
+document.getElementById('oddsMonth').addEventListener('change', renderAll);
+document.getElementById('fMonth').value = ym(NOW);
+document.getElementById('newFilters').addEventListener('input', renderAll);
+let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+
+/* theme: auto → light → dark */
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(t){ if(t==='auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; themeBtn.title = 'Theme: '+t; themeBtn.textContent = {auto:'◐',light:'☀',dark:'☾'}[t]; }
+let theme = 'auto'; try{ theme = localStorage.getItem(LS_KEY+'-theme') || 'auto'; }catch(e){}
+applyTheme(theme);
+themeBtn.addEventListener('click', ()=>{ theme = {auto:'light',light:'dark',dark:'auto'}[theme]; try{ localStorage.setItem(LS_KEY+'-theme', theme); }catch(e){} applyTheme(theme); renderAll(); });
+
+/* person controls from PEOPLE */
+document.getElementById('personSeg').append(...PEOPLE.map(p=>el('button',{'data-p':p.key,'aria-pressed':'false'},p.name)), ...(PEOPLE.length>1?[el('button',{'data-p':'both','aria-pressed':'false'},'Both')]:[]));
+for(const id of ['pfPerson','fPerson']) document.getElementById(id).append(...PEOPLE.map(p=>el('option',{value:p.key},p.name)));
+
+load();
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- No network access after the page loads: scripts, styles and the PDF worker come from this site only,
+     and connect-src 'none' stops any script from sending data anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Credit Card Tracker</title>
+<meta name="description" content="Turn your free credit reports into a private credit card dashboard. Runs entirely in your browser; nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%222%22 y=%227%22 width=%2228%22 height=%2219%22 rx=%224%22 fill=%22%233a5a40%22/%3E%3Crect x=%226%22 y=%2213%22 width=%226%22 height=%224%22 rx=%221%22 fill=%22%23e7c46a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <p class="crumb"><a href="https://owieguy.github.io/">← Owen Burns · projects</a></p>
+
+  <header class="hero">
+    <h1>Credit Card Tracker</h1>
+    <p class="lede">Turn your free credit reports into a private dashboard: Chase 5/24 status, approval odds by issuer, when each sign-up bonus is available again, annual-fee and downgrade timing, and a timeline of every card.</p>
+    <div class="actions">
+      <a class="btn primary" href="demo.html">See the demo</a>
+      <a class="btn" href="#build">Build yours ↓</a>
+    </div>
+    <a class="preview" href="demo.html" aria-label="Open the demo">
+      <span class="preview-bar"><i></i><i></i><i></i><span>demo.html: made-up people and cards</span></span>
+      <span class="preview-body">
+        <span class="pv-title">Alex's wallet</span>
+        <span class="pv-stats"><b>6</b> open cards <b>3/24</b> Chase 5/24 <b>1</b> hard inquiry</span>
+        <span class="pv-cards"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></span>
+      </span>
+    </a>
+  </header>
+
+  <section class="privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Your files never leave your computer</h2>
+    <ul>
+      <li><b>No server, no upload.</b> This is a static page. Your PDFs are read by code running in this browser tab, and the finished tracker is saved straight to your Downloads.</li>
+      <li><b>Network access is switched off.</b> The page's security policy (<code>connect-src 'none'</code>) blocks it from sending anything anywhere, even if it wanted to. Want proof? Once the page has loaded, turn off your Wi-Fi and it still works.</li>
+      <li><b>Nothing is stored.</b> No accounts, cookies, analytics or saved copies. Close the tab and it's gone.</li>
+      <li><b>Open source.</b> Read every line on <a href="https://github.com/owieguy/credit-card-tracker">GitHub</a>.</li>
+    </ul>
+  </section>
+
+  <section id="build" class="steps">
+    <h2 class="section-h">Build your tracker</h2>
+
+    <!-- STEP 1 -->
+    <article class="step" aria-labelledby="s1">
+      <div class="num">1</div>
+      <div class="step-body">
+        <h3 id="s1">Download your credit reports (free)</h3>
+        <p>Use a computer, not a phone. It takes about 10 minutes.</p>
+        <ol class="howto">
+          <li>Go to <a href="https://www.annualcreditreport.com/" target="_blank" rel="noopener noreferrer"><b>AnnualCreditReport.com</b></a>. It's the only official site for free credit reports under federal law. You can get all three every week, and it never asks for a credit card. Watch out for look-alike sites.</li>
+          <li>Click <b>Request your free credit reports</b>, fill in the form, and select <b>all three</b>: Equifax, Experian and TransUnion.</li>
+          <li>Each bureau checks your identity (usually a few questions about past addresses or loans) and then shows your report. Equifax and TransUnion may ask you to create a free account.</li>
+          <li><b>Save each full report as a PDF.</b> Use the bureau's <i>Download</i> or <i>Print</i> button. If there isn't one, use your browser's <i>File → Print</i> and choose <i>Save as PDF</i>. Save the whole report, not a summary page.</li>
+          <li>Keep the PDFs somewhere private. They contain your personal details.</li>
+        </ol>
+        <p class="note">Skip any paid credit-score or monitoring offers you see along the way. You don't need them.</p>
+      </div>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="step" aria-labelledby="s2">
+      <div class="num">2</div>
+      <div class="step-body">
+        <h3 id="s2">Who is this for?</h3>
+        <p>Add a second person to track a partner's cards too (bonus rules often let you split applications between you).</p>
+        <div id="people" class="people"></div>
+        <button type="button" class="btn small" id="addPerson">+ Add a second person</button>
+      </div>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="step" aria-labelledby="s3">
+      <div class="num">3</div>
+      <div class="step-body">
+        <h3 id="s3">Drop in the PDFs</h3>
+        <p>Drag each person's report PDFs onto their box, or click to choose files. One report from each bureau is best. Fewer still works.</p>
+        <div id="drops" class="drops"></div>
+        <p class="note"><b>Updating?</b> Drop the tracker file you downloaded last time in with your new reports, and your answers from step 4 are filled in again.</p>
+      </div>
+    </article>
+
+    <!-- STEP 4 -->
+    <article class="step" aria-labelledby="s4" id="step4">
+      <div class="num">4</div>
+      <div class="step-body">
+        <h3 id="s4">Tell us about each card</h3>
+        <p>Reports list the bank, open date, limit and balance. They don't say <i>which</i> card it is, or your bonus and fee details. Fill in what you know. Everything is optional, and you can change it later with <b>Edit</b> inside the tracker.</p>
+        <div id="questions" class="questions"><p class="empty">Your cards show up here after you drop in a report.</p></div>
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article class="step" aria-labelledby="s5">
+      <div class="num">5</div>
+      <div class="step-body">
+        <h3 id="s5">Download your tracker</h3>
+        <p>You get a single HTML file. Open it in any browser, even offline. Edits you make inside it are saved in that browser.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="download" disabled>Download my tracker</button>
+          <button type="button" class="btn" id="preview" disabled>Preview in a new tab</button>
+          <button type="button" class="btn ghost" id="reset">Start over</button>
+        </div>
+        <p id="buildMsg" class="msg" role="status" aria-live="polite"></p>
+        <p class="note">The file contains your account details. Keep it private and don't post it online. Get new reports every month or two and rebuild to keep it current.</p>
+      </div>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <p>Not financial advice. Bonus offers and issuer rules change. Check the issuer's terms before you apply. Card offers in the tracker were last refreshed December 2026.</p>
+    <p>Works with reports from Equifax, Experian and TransUnion via AnnualCreditReport.com. If one of yours isn't read correctly, please <a href="https://github.com/owieguy/credit-card-tracker/issues">open an issue</a> (never attach the report itself).</p>
+  </footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
