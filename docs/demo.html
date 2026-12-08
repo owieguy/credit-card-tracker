@@ -118,6 +118,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg-b label.wide{grid-column:1/-1}
 .dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border)}
 .flag{color:var(--bad);font-weight:600}
+/* edit column stays pinned at the left while the wide card log scrolls */
+.edit-col{position:sticky;left:0;z-index:1;white-space:nowrap;background:var(--surface);box-shadow:1px 0 0 var(--border)}
+th.edit-col{z-index:2}
+.btn.need{background:var(--warn);border-color:var(--warn);color:#2b1d00}
+.needs{border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.needs-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.needs-h p{margin:0;flex:1;min-width:240px;font-size:14px}
+.needs-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.needs-list button{font:inherit;font-size:12.5px;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.needs-list button:hover{border-color:var(--accent)}
+.needs-list button span{color:var(--ink-2)}
+.dlg-help{grid-column:1/-1;margin:0;font-size:13px;color:var(--ink-2)}
+.dlg-b .sec{grid-column:1/-1;margin:10px 0 -2px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+.dlg-b .sec:first-of-type{margin-top:0}
+.dlg-b label.miss{color:var(--ink);font-weight:600}
+.dlg-b label.miss input,.dlg-b label.miss select{border-color:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 30%,transparent)}
+.dlg-b label.miss .req{font-weight:600;color:color-mix(in srgb,var(--warn) 70%,var(--ink))}
 .note{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--ink-2);margin:8px 0}
 .offer-name{font-weight:600}
 .hot{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--hot-bg);color:var(--hot-ink);margin-left:6px;white-space:nowrap}
@@ -214,10 +231,11 @@ img.ccart.photo.closed{filter:grayscale(1) opacity(.5)}
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
         <div style="flex:1;min-width:240px">
           <h2>Card log</h2>
-          <p class="sub" style="margin:0">Every card on your credit reports, plus the details you entered (last 4, expiration, fee, bonus), applied date, current earning, downgrade timing, today's offer, and when you can get that bonus again. Click <b>Edit</b> on a row to fix or fill in a value.</p>
+          <p class="sub" style="margin:0">Every card on your credit reports, plus the details you entered (last 4, expiration, fee, bonus), applied date, current earning, downgrade timing, today's offer, and when you can get that bonus again. Click <b>✎ Edit</b> at the start of any row to fill in or fix its details.</p>
         </div>
         <button class="btn primary" id="addCardBtn">+ Add card</button>
       </div>
+      <div id="needsBox"></div>
       <div class="filters" id="walletFilters" style="margin-bottom:10px">
         <label>Show
           <select id="wRole"><option value="">All cards</option><option value="primary">Primary (mine)</option><option value="au">Authorized user only</option><option value="fee">Annual-fee cards</option><option value="eligible">Bonus available now</option></select>
@@ -450,7 +468,8 @@ img.ccart.photo.closed{filter:grayscale(1) opacity(.5)}
     <div class="dlg-f">
       <button type="button" class="btn" id="dlgDelete" style="margin-right:auto;color:var(--bad)">Delete</button>
       <button class="btn" value="cancel" formnovalidate>Cancel</button>
-      <button class="btn primary" value="save" id="dlgSave">Save</button>
+      <button class="btn" value="save" id="dlgSave">Save</button>
+      <button class="btn primary" value="next" id="dlgNext" hidden>Save &amp; next card →</button>
     </div>
   </form>
 </dialog>
@@ -1478,8 +1497,8 @@ function walletTiles(){
   }
   const urgent = recommendations(ps).filter(r=>r.level==='bad').length;
   tiles.push(['Act on now', urgent, urgent? 'See Recommendations' : 'Nothing urgent']);
-  const flagged = all.filter(c=>c.flag).length;
-  if(flagged) tiles.push(['Needs your input', flagged, 'rows marked ⚠ below']);
+  const needing = all.filter(c=>missingFor(c).length).length;
+  if(needing) tiles.push(['Needs details', needing, 'Fill them in below the wallet']);
   const title = ps.length>1 ? 'Your household wallet' : `${pname(ps[0])}'s wallet`;
   const left = el('div',null,
     el('div',{class:'eyebrow'}, 'Wallet · ' + NOW.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})),
@@ -1498,11 +1517,40 @@ function walletTiles(){
   t.append(left, fan);
 }
 const WALLET_COLS = [
-  ['Card'],['Institution'],['Card (now)'],['#'],['Person'],['Active?'],['Applied / opened'],['Exp. date'],['In use?'],['Balance?'],
+  ['','edit-col'],['Card'],['Institution'],['Card (now)'],['#'],['Person'],['Active?'],['Applied / opened'],['Exp. date'],['In use?'],['Balance?'],
   ['Cardholder'],['Card name'],['AF $','num'],['Current rewards'],['Downgrade'],['Refunded?'],['Intro reward'],['Obtained?'],['% used','num'],
-  ['Remaining rewards'],['Offer today'],['Bonus eligible again'],['Your note (avail. again)'],['']
+  ['Remaining rewards'],['Offer today'],['Bonus eligible again'],['Your note (avail. again)']
 ];
+/* What a card is still missing that only you know (reports don't have it). */
+const NEED_LABEL = {name:'which card', last4:'last 4', exp:'expiration', inUse:'still using it?', af:'annual fee'};
+function genericName(c){ return !c.name || /^NEW on report/.test(c.name) || c.name === `${c.issuer} card`; }
+function missingFor(c){
+  const m = [];
+  if(c.flag || genericName(c)) m.push('name');
+  if(c.active==='N' || c.role==='corporate') return m;
+  if(!c.last4) m.push('last4');
+  if(!c.exp) m.push('exp');
+  if(!c.inUse) m.push('inUse');
+  if(c.role==='primary' && (c.af==null || c.af==='')) m.push('af');
+  return m;
+}
+function needsBox(){
+  const box = document.getElementById('needsBox');
+  const list = persons().flatMap(p=>cardsOf(p)).map(c=>({c, m: missingFor(c)})).filter(x=>x.m.length)
+    .sort((a,b)=> (a.c.active==='N') - (b.c.active==='N') || (b.c.opened||'').localeCompare(a.c.opened||''));
+  if(!list.length){ box.replaceChildren(); return; }
+  const queue = list.map(x=>x.c.id);
+  box.replaceChildren(el('div',{class:'needs'},
+    el('div',{class:'needs-h'},
+      el('p',null, el('b',null, `${list.length} card${list.length===1?'':'s'} need${list.length===1?'s':''} details. `),
+        'Credit reports don\'t include things like which card it is, the last 4 digits or the expiration date. Fill in what you know. Anything you skip can be added later.'),
+      el('button',{class:'btn primary',onclick:()=>openEditor(queue[0], queue)}, list.length>1 ? `Fill them in, one at a time →` : 'Fill it in →')),
+    el('div',{class:'needs-list'}, list.map(({c,m})=> el('button',{type:'button', onclick:()=>openEditor(c.id, queue)},
+      el('b',null, genericName(c) ? c.issuer : c.name), ' ',
+      el('span',null, [genericName(c)? null : c.issuer, c.opened? 'opened '+fmtM(D(c.opened)) : null, persons().length>1? pname(c.person) : null].filter(Boolean).join(' · ') + ' · needs ' + m.map(k=>NEED_LABEL[k]).join(', ')))))));
+}
 function walletTable(){
+  needsBox();
   const tbl = document.getElementById('walletTable'); tbl.replaceChildren();
   const showClosed = document.getElementById('showClosed').checked;
   tbl.append(el('thead',null, el('tr',null, WALLET_COLS.map(([h,c])=>el('th',{class:c||null},h)))));
@@ -1537,7 +1585,9 @@ function walletTable(){
     else if(c.role!=='corporate') eligNode = el('span',{class:'small muted'},'No current public offer');
     const dg = c.downgradeDate ? fmtD(D(c.downgradeDate)) + (c.downgradeNote? ' · '+c.downgradeNote:'') : (c.downgradeNote||'');
     const dgDue = c.downgradeDate && D(c.downgradeDate)>NOW && D(c.downgradeDate) < addM(NOW,2);
+    const miss = missingFor(c);
     const tr = el('tr',null,
+      el('td',{class:'edit-col'}, el('button',{class:'btn sm'+(miss.length?' need':''), title: miss.length? 'Missing: '+miss.map(k=>NEED_LABEL[k]).join(', ') : 'Edit this card', onclick:()=>openEditor(c.id)}, miss.length? '✎ Add details' : '✎ Edit')),
       el('td',{style:'padding-right:2px'}, cardArt(c, 76, {closed: c.active==='N'})),
       el('td',{class:'nowrap'}, el('span',{class:'sw',style:`background:${issuerColor(k)}`}), c.issuer),
       el('td',{style:'min-width:190px'}, c.flag? el('span',{class:'flag',title:'Needs your input'},'⚠ '):null, el('b',null,c.name), c.role==='au'? el('span',{class:'tag'},'AU'):null, c.role==='corporate'? el('span',{class:'tag'},'corp'):null, c.biz==='B'? el('span',{class:'tag'},'biz'):null),
@@ -1560,8 +1610,7 @@ function walletTable(){
       el('td',{class:'small',style:'min-width:160px'}, c.remaining),
       el('td',{class:'small',style:'min-width:170px'}, offerCat ? el('span',null, el('span',{class:'offer-name'}, offerCat.name), el('br'), offerTxt, ' · AF $'+offerCat.af+(offerCat.waived?' (1st yr $0)':'')) : '—'),
       el('td',null, eligNode || '—'),
-      el('td',{class:'small muted'}, c.offerAgainNote),
-      el('td',null, el('button',{class:'btn sm',onclick:()=>openEditor(c.id)},'Edit'))
+      el('td',{class:'small muted'}, c.offerAgainNote)
     );
     if(c.notes) tr.title = c.notes;
     tb.append(tr);
@@ -2441,13 +2490,33 @@ const FIELDS = [
 ];
 let editingId = null;
 const dlg = document.getElementById('dlg');
-function openEditor(id){
+const FIELD_GROUPS = [
+  ['The card', ['currentProduct','name','last4','exp','inUse','af']],
+  ['Sign-up bonus', ['origProduct','intro','bonusEarned','bonusDate','pctUsed','remaining','offerAgainNote']],
+  ['Fee & downgrade', ['downgradeDate','downgradeNote','refunded']],
+  ['Account (mostly from your credit report)', ['person','role','issuer','biz','opened','closed','active','cardholder','cardName','balance','repBal','limit','includeInRules']],
+  ['Notes', ['rewards','notes']],
+];
+let walkQueue = null;
+function openEditor(id, queue){
+  walkQueue = queue || null;
   editingId = id;
   const c = id ? state.cards.find(x=>x.id===id) : {person: person==='both'?P1:person, role:'primary', active:'Y', biz:'P', opened: ymd(NOW)};
-  document.getElementById('dlgTitle').textContent = id ? `Edit: ${c.name||''}` : 'Add a card';
+  const pos = walkQueue ? walkQueue.indexOf(id) : -1;
+  const next = pos>=0 ? walkQueue.slice(pos+1).find(x=>{ const n = state.cards.find(y=>y.id===x); return n && missingFor(n).length; }) : null;
+  document.getElementById('dlgTitle').textContent = (id ? `${genericName(c) ? c.issuer+' card' : c.name}${c.opened? ' · opened '+fmtM(D(c.opened)) : ''}` : 'Add a card') + (pos>=0 && walkQueue.length>1 ? `  (${pos+1} of ${walkQueue.length})` : '');
+  document.getElementById('dlgNext').hidden = !next;
+  document.getElementById('dlgNext').dataset.next = next || '';
+  const miss = new Set(id ? missingFor(c) : []);
+  if(miss.has('name')) miss.add('currentProduct');
   document.getElementById('dlgDelete').style.display = id ? '' : 'none';
   const body = document.getElementById('dlgBody'); body.replaceChildren();
-  for(const [k,label,type,opts] of FIELDS){
+  body.append(el('p',{class:'dlg-help'}, miss.size ? 'Fill in what you know. Highlighted fields are missing. Pick the card from the list if it\'s there. Dates, limits and balances come from your credit report.' : 'Change anything here. Dates, limits and balances come from your credit report.'));
+  const byKey = Object.fromEntries(FIELDS.map(f=>[f[0], f]));
+  const order = FIELD_GROUPS.flatMap(([t, ks])=>[['§', t], ...ks.filter(k=>byKey[k]).map(k=>byKey[k])]);
+  for(const k of FIELDS.map(f=>f[0])) if(!FIELD_GROUPS.some(g=>g[1].includes(k))) order.push(byKey[k]);
+  for(const [k,label,type,opts] of order){
+    if(k==='§'){ body.append(el('div',{class:'sec'}, label)); continue; }
     let input;
     if(type==='select'){ input = el('select',{name:k}, opts.map(([v,t])=>el('option',{value:v},t))); input.value = c[k]??opts[0][0]; }
     else if(type==='product'){ input = el('select',{name:k}, el('option',{value:''},'— none / other —'),
@@ -2456,17 +2525,28 @@ function openEditor(id){
       input.value = c[k]||''; }
     else if(type==='textarea'){ input = el('textarea',{name:k,rows:3}); input.value = c[k]||''; }
     else { input = el('input',{name:k,type:type||'text'}); input.value = c[k]??''; }
-    body.append(el('label',{class: type==='textarea'?'wide':null}, label, input));
+    const m = miss.has(k);
+    body.append(el('label',{class: [type==='textarea'?'wide':null, m?'miss':null].filter(Boolean).join(' ') || null}, el('span',null, label, m? el('span',{class:'req'},' · needed'):null), input));
   }
   dlg.showModal();
+  (body.querySelector('label.miss select, label.miss input') || body.querySelector('input,select'))?.focus();
 }
 document.getElementById('dlgForm').addEventListener('submit', ev=>{
-  if(ev.submitter?.value!=='save') return;
+  const sv = ev.submitter?.value;
+  if(sv!=='save' && sv!=='next') return;
   const data = Object.fromEntries(new FormData(ev.target).entries());
   for(const k of ['repBal','limit','af','pctUsed']) data[k] = data[k]===''? null : +data[k];
   if(editingId){ const c = state.cards.find(x=>x.id===editingId); const before = c.opened; Object.assign(c, data); if(data.opened && data.opened!==before) c.openedSrc = 'entered by you'; c.flag = false; }
   else { data.id = 'u-'+Date.now(); data.openedSrc = 'entered by you'; state.cards.push(data); }
+  const t = editingId ? state.cards.find(x=>x.id===editingId) : data;
+  if(t && t.currentProduct){  // picking the card from the list names it and sets its bonus rules
+    const prod = CATALOG.find(x=>x.id===t.currentProduct);
+    if(prod && genericName(t)) t.name = prod.name;
+    if(!t.origProduct) t.origProduct = t.currentProduct;
+  }
   save(); renderAll();
+  const nx = sv==='next' && document.getElementById('dlgNext').dataset.next;
+  if(nx) setTimeout(()=>openEditor(nx, walkQueue), 0);  // the dialog closes on submit; open the next one
 });
 document.getElementById('dlgDelete').addEventListener('click', ()=>{
   const c = state.cards.find(x=>x.id===editingId);
